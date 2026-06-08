@@ -639,11 +639,11 @@ function renderQuestion() {
       </div>
       <div class="q-text">${q.en}</div>
       <div class="arabic-section">
-        <button class="arabic-toggle-btn expanded" onclick="toggleArabic(this)">
+        <button class="arabic-toggle-btn collapsed" onclick="toggleArabic(this)">
           <span class="toggle-icon">▶</span>
           <span>الترجمة العربية</span>
         </button>
-        <div class="arabic-content">
+        <div class="arabic-content collapsed">
           <div class="q-arabic">${q.ar}</div>
         </div>
       </div>
@@ -657,7 +657,7 @@ function renderQuestion() {
         <div style="flex: 1;">
           <div class="opt-text">${opt.en}</div>
           <div class="opt-arabic-section">
-            <button class="opt-arabic-toggle" onclick="event.stopPropagation(); toggleOptionArabic(this)">
+            <button class="opt-arabic-toggle collapsed" onclick="event.stopPropagation(); toggleOptionArabic(this)">
               <span class="toggle-icon">▶</span>
               <span>ع</span>
             </button>
