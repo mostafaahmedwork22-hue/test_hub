@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmed's Knowledge Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --tab-ai: #3b82f6;
+    --tab-js: #f59e0b;
+    --tab-en: #10b981;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.15));
+    border: 1px solid rgba(59,130,246,0.3);
+    color: var(--accent2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #f1f5f9, #3b82f6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    animation: fadeDown 0.6s ease 0.1s both;
+  }
+
+  .score-item { text-align: center; }
+  .score-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .score-item .lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    margin: 0 1.5rem;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    text-align: center;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.4rem;
+    animation: fadeDown 0.6s ease 0.2s both;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.7rem 1rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+
+  .tab-btn .count {
+    display: inline-block;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.7rem;
+    margin-left: 0.3rem;
+  }
+
+  .tab-btn.active-ai { background: rgba(59,130,246,0.15); color: var(--tab-ai); border: 1px solid rgba(59,130,246,0.3); }
+  .tab-btn.active-js { background: rgba(245,158,11,0.15); color: var(--tab-js); border: 1px solid rgba(245,158,11,0.3); }
+  .tab-btn.active-en { background: rgba(16,185,129,0.15); color: var(--tab-en); border: 1px solid rgba(16,185,129,0.3); }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .question-card.answered::before { opacity: 1; }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .q-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tag-ai { background: rgba(59,130,246,0.15); color: var(--tab-ai); }
+  .tag-js { background: rgba(245,158,11,0.15); color: var(--tab-js); }
+  .tag-en { background: rgba(16,185,129,0.15); color: var(--tab-en); }
+
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .q-arabic {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    direction: rtl;
+    text-align: right;
+    font-style: italic;
+    padding: 0.75rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    border-right: 3px solid var(--accent);
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: rgba(59,130,246,0.4);
+    background: rgba(59,130,246,0.05);
+    transform: translateX(4px);
+  }
+
+  .option.correct {
+    border-color: var(--success);
+    background: rgba(16,185,129,0.08);
+  }
+
+  .option.wrong {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.08);
+  }
+
+  .option.disabled { cursor: not-allowed; }
+
+  .opt-letter {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option.correct .opt-letter { background: var(--success); border-color: var(--success); color: white; }
+  .option.wrong .opt-letter { background: var(--danger); border-color: var(--danger); color: white; }
+
+  .opt-text { font-size: 0.95rem; line-height: 1.4; }
+  .opt-arabic { font-size: 0.8rem; color: var(--muted); direction: rtl; margin-top: 0.2rem; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .feedback.wrong-fb { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+
+  /* NEXT BTN */
+  .next-btn {
+    display: none;
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.3); }
+  .next-btn.show { display: block; animation: fadeUp 0.3s ease; }
+
+  /* RESULTS */
+  .results {
+    display: none;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .results.show { display: block; }
+
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+
+  .result-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-msg {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .breakdown-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .breakdown-item .lbl {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .restart-btn {
+    padding: 0.9rem 2.5rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.3); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    display: none;
+  }
+  .empty-state.show { display: block; }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    .tabs { flex-direction: row; }
+    .tab-btn { font-size: 0.75rem; padding: 0.6rem 0.5rem; }
+    .score-bar { flex-wrap: wrap; gap: 1rem; }
+    .progress-wrap { order: 3; flex: 0 0 100%; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="header-badge">Ahmed AbdelZaher — KM Specialist</div>
+    <h1>Interview Quiz</h1>
+    <p>اتدرب وتعلم قبل الإنترفيو 💪</p>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-item">
+      <div class="val" id="scoreVal">0</div>
+      <div class="lbl">Score</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0 / 0 Questions</div>
+    </div>
+    <div class="score-item">
+      <div class="val" id="streakVal">0🔥</div>
+      <div class="lbl">Streak</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active-ai" onclick="setTab('ai')">🤖 AI <span class="count" id="cnt-ai"></span></button>
+    <button class="tab-btn" onclick="setTab('js')">⚡ JS <span class="count" id="cnt-js"></span></button>
+    <button class="tab-btn" onclick="setTab('en')">🌍 EN <span class="count" id="cnt-en"></span></button>
+  </div>
+
+  <div id="quizArea"></div>
+  <div id="emptyState" class="empty-state">
+    <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+    <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:0.5rem">Tab Complete!</div>
+    <div>خلصت كل أسئلة الـ tab ده. جرب tab تاني!</div>
+  </div>
+  <div id="results" class="results"></div>
+
+</div>
+
+<script>
+const questions = {
+  ai: [
+    {
+      en: "In the context of AI tools like ChatGPT, Claude, or Gemini, what does LLM stand for?",
+      ar: "في سياق أدوات الذكاء الاصطناعي، ماذا تعني اختصار LLM؟",
+      options: [
+        { en: "Logic Learning Machine", ar: "آلة التعلم المنطقي" },
+        { en: "Live Language Monitor", ar: "مراقب اللغة المباشر" },
+        { en: "Large Language Model", ar: "نموذج لغوي كبير" },
+        { en: "Linear Logic Matrix", ar: "مصفوفة المنطق الخطي" }
+      ],
+      correct: 2,
+      explanation: "LLM = Large Language Model — النموذج اللغوي الكبير. ده اللي Claude وChatGPT وGemini كلهم مبنيين عليه."
+    },
+    {
+      en: "You ask a coding assistant to write a function, but the code throws an error. What is the most effective way to proceed?",
+      ar: "طلبت من الـ AI يكتبلك كود بس بيطلع error. إيه أحسن طريقة؟",
+      options: [
+        { en: "Abandon the chat and open a new tab with the same question", ar: "اترك الشات وافتح تاب جديد بنفس السؤال" },
+        { en: "Stop using AI and rewrite manually from scratch", ar: "وقف استخدام الـ AI واكتب الكود يدوياً" },
+        { en: "Reply with the exact error message and runtime context so AI can debug", ar: "رد بالـ error message الكاملة والـ context عشان الـ AI يصلح" },
+        { en: "Report the tool as broken to IT department", ar: "بلّغ قسم IT إن الأداة فيها مشكلة" }
+      ],
+      correct: 2,
+      explanation: "الـ AI محتاج يشوف الـ error message والكود عشان يصلح المشكلة صح. كل ما الـ context أكتر كل ما الإجابة أحسن."
+    },
+    {
+      en: "What is RPA in the context of AI and automation?",
+      ar: "إيه هو الـ RPA في سياق الذكاء الاصطناعي والأتمتة؟",
+      options: [
+        { en: "Real-time Processing Algorithm", ar: "خوارزمية المعالجة الفورية" },
+        { en: "Robotic Process Automation", ar: "أتمتة العمليات الروبوتية" },
+        { en: "Remote Protocol Access", ar: "بروتوكول الوصول عن بُعد" },
+        { en: "Rapid Prototyping Application", ar: "تطبيق النمذجة السريعة" }
+      ],
+      correct: 1,
+      explanation: "RPA = Robotic Process Automation — برامج بتعمل المهام الروتينية المتكررة أوتوماتيكياً من غير تدخل بشري."
+    },
+    {
+      en: "What is a Chatbot?",
+      ar: "إيه هو الـ Chatbot؟",
+      options: [
+        { en: "A system that manages customer phone calls", ar: "نظام بيدير مكالمات العملاء" },
+        { en: "A program that responds to customers automatically via text conversation", ar: "برنامج بيرد على العملاء أوتوماتيكياً عبر المحادثة النصية" },
+        { en: "A tool for creating databases", ar: "أداة لإنشاء قواعد البيانات" },
+        { en: "A network security protocol", ar: "بروتوكول أمان شبكات" }
+      ],
+      correct: 1,
+      explanation: "الـ Chatbot هو روبوت المحادثة — بيرد على العملاء أوتوماتيكياً من غير أجينت بشري."
+    },
+    {
+      en: "What is the best way to get better results from an AI tool?",
+      ar: "إيه أحسن طريقة تحصل على نتايج أفضل من أداة الـ AI؟",
+      options: [
+        { en: "Use short and vague prompts", ar: "استخدم prompts قصيرة وغامضة" },
+        { en: "Write detailed and specific prompts with context", ar: "اكتب prompts مفصّلة ومحددة مع السياق" },
+        { en: "Always start a new chat for each question", ar: "دايماً ابدأ شات جديد لكل سؤال" },
+        { en: "Only ask one word at a time", ar: "اسأل كلمة واحدة في كل مرة" }
+      ],
+      correct: 1,
+      explanation: "كل ما الـ prompt أكثر تفصيلاً وتحديداً — كل ما الـ AI بيدي نتيجة أحسن. السياق مهم جداً."
+    },
+    {
+      en: "What does UAT stand for in software and AI tool deployment?",
+      ar: "ماذا يعني UAT في نشر الأنظمة والأدوات؟",
+      options: [
+        { en: "Unified Access Terminal", ar: "طرفية الوصول الموحد" },
+        { en: "User Acceptance Test", ar: "اختبار قبول المستخدم" },
+        { en: "Universal Application Token", ar: "رمز التطبيق الشامل" },
+        { en: "Urgent Action Track", ar: "مسار الإجراءات العاجلة" }
+      ],
+      correct: 1,
+      explanation: "UAT = User Acceptance Test — آخر مرحلة اختبار لأي نظام قبل إطلاقه للمستخدمين عشان يتأكد إنه شغال صح."
+    },
+    {
+      en: "What is an API?",
+      ar: "إيه هو الـ API؟",
+      options: [
+        { en: "A type of database storage", ar: "نوع من أنواع تخزين البيانات" },
+        { en: "A security firewall system", ar: "نظام جدار حماية أمني" },
+        { en: "An interface that allows two systems to communicate and exchange data", ar: "واجهة بتسمح لنظامين يتكلموا مع بعض ويتبادلوا البيانات" },
+        { en: "An AI training method", ar: "طريقة تدريب الذكاء الاصطناعي" }
+      ],
+      correct: 2,
+      explanation: "API = Application Programming Interface — الطريقة اللي بيتكلم بيها نظامين مع بعض ويتبادلوا البيانات أوتوماتيكياً."
+    },
+    {
+      en: "What is Omnichannel in a contact center context?",
+      ar: "إيه هو الـ Omnichannel في سياق مركز الاتصال؟",
+      options: [
+        { en: "A type of internet connection", ar: "نوع من أنواع الاتصال بالإنترنت" },
+        { en: "A system that unifies all customer communication channels in one place", ar: "نظام بيجمع كل قنوات التواصل مع العميل في مكان واحد" },
+        { en: "A billing management system", ar: "نظام إدارة الفواتير" },
+        { en: "An employee scheduling tool", ar: "أداة جدولة الموظفين" }
+      ],
+      correct: 1,
+      explanation: "Omnichannel = تعدد قنوات التواصل — نظام بيجمع تليفون وشات وإيميل وواتساب كلهم في مكان واحد."
+    },
+  ],
+  js: [
+    {
+      en: "What does the following code return? typeof null",
+      ar: "إيه اللي بترجعه الجملة دي؟ typeof null",
+      options: [
+        { en: "'null'", ar: "النص 'null'" },
+        { en: "'undefined'", ar: "النص 'undefined'" },
+        { en: "'object'", ar: "النص 'object'" },
+        { en: "'boolean'", ar: "النص 'boolean'" }
+      ],
+      correct: 2,
+      explanation: "typeof null يرجع 'object' — ده bug قديم في JavaScript موجود من البداية ولسه مش متصلحش لأسباب تتعلق بالـ backward compatibility."
+    },
+    {
+      en: "What is the difference between == and === in JavaScript?",
+      ar: "إيه الفرق بين == و === في جافاسكريبت؟",
+      options: [
+        { en: "They are exactly the same", ar: "هما نفس الحاجة بالظبط" },
+        { en: "== checks value only, === checks value AND type", ar: "== بيتحقق من القيمة بس، === بيتحقق من القيمة والنوع معاً" },
+        { en: "=== is used for strings only", ar: "=== بيُستخدم للـ strings بس" },
+        { en: "== is faster than ===", ar: "== أسرع من ===" }
+      ],
+      correct: 1,
+      explanation: "== بيعمل type coercion — يعني 1 == '1' ترجع true. لكن === بيتحقق من النوع كمان — 1 === '1' ترجع false."
+    },
+    {
+      en: "What does JSON stand for?",
+      ar: "ماذا يعني اختصار JSON؟",
+      options: [
+        { en: "Java Standard Object Notation", ar: "تدوين الكائنات القياسي لجافا" },
+        { en: "JavaScript Object Notation", ar: "تدوين كائنات جافاسكريبت" },
+        { en: "Joint System Object Network", ar: "شبكة كائنات النظام المشترك" },
+        { en: "Java Scripted Online Node", ar: "عقدة جافا المكتوبة أونلاين" }
+      ],
+      correct: 1,
+      explanation: "JSON = JavaScript Object Notation — طريقة لتخزين وتبادل البيانات. بتستخدمه كتير في الأدوات اللي بتبنيها."
+    },
+    {
+      en: "What is the purpose of localStorage in a browser?",
+      ar: "إيه الهدف من الـ localStorage في المتصفح؟",
+      options: [
+        { en: "To store data on the server", ar: "لتخزين البيانات على السيرفر" },
+        { en: "To store data in the browser that persists even after closing the tab", ar: "لتخزين البيانات في المتصفح حتى بعد إغلاق التاب" },
+        { en: "To create animations", ar: "لإنشاء الأنيميشن" },
+        { en: "To connect to databases", ar: "للاتصال بقواعد البيانات" }
+      ],
+      correct: 1,
+      explanation: "localStorage بيخزن بيانات في المتصفح وبتفضل موجودة حتى بعد ما تقفل المتصفح — مختلف عن sessionStorage اللي بتتمسح لما تقفل التاب."
+    },
+    {
+      en: "What does the fetch() function do in JavaScript?",
+      ar: "إيه اللي بتعمله دالة fetch() في جافاسكريبت؟",
+      options: [
+        { en: "Creates a new HTML element", ar: "بتنشئ عنصر HTML جديد" },
+        { en: "Makes HTTP requests to APIs or servers", ar: "بتعمل طلبات HTTP للـ APIs أو السيرفرات" },
+        { en: "Searches for elements in the DOM", ar: "بتدور على عناصر في الـ DOM" },
+        { en: "Validates form data", ar: "بتتحقق من بيانات النموذج" }
+      ],
+      correct: 1,
+      explanation: "fetch() بتستخدمها عشان تتصل بـ API أو سيرفر وتجيب بيانات. ده اللي بتستخدمه في أدواتك عشان تجيب بيانات من السيستم."
+    },
+    {
+      en: "What is the difference between let and const in JavaScript?",
+      ar: "إيه الفرق بين let و const في جافاسكريبت؟",
+      options: [
+        { en: "let is for numbers only, const is for strings", ar: "let للأرقام بس، وconst للـ strings" },
+        { en: "let can be reassigned, const cannot be reassigned after declaration", ar: "let ممكن تغير قيمتها، وconst مش ممكن تغير قيمتها بعد الإعلان" },
+        { en: "They are exactly the same", ar: "هما نفس الحاجة بالظبط" },
+        { en: "const is faster than let", ar: "const أسرع من let" }
+      ],
+      correct: 1,
+      explanation: "let = متغير ممكن تغير قيمته. const = ثابت مش ممكن تعيد تعيين قيمته بعد الإعلان عنه."
+    },
+  ],
+  en: [
+    {
+      en: "Which sentence is grammatically correct?",
+      ar: "أي جملة صح نحوياً؟",
+      options: [
+        { en: "I started my career at WE since 2022", ar: "بدأت مسيرتي في WE منذ 2022" },
+        { en: "I started my career at WE in 2022", ar: "بدأت مسيرتي في WE في عام 2022" },
+        { en: "I start my career at WE in 2022", ar: "أبدأ مسيرتي في WE في 2022" },
+        { en: "I have start my career at WE in 2022", ar: "لقد بدأت مسيرتي في WE في 2022" }
+      ],
+      correct: 1,
+      explanation: "بنستخدم in مع السنوات (in 2022) مش since. وnسنتخدم started (past simple) لأن الحدث خلص في وقت معين في الماضي."
+    },
+    {
+      en: "What is the correct meaning of 'Kindly' in a professional email?",
+      ar: "إيه المعنى الصح لكلمة 'Kindly' في الإيميل الرسمي؟",
+      options: [
+        { en: "Urgently / بشكل عاجل", ar: "بشكل عاجل" },
+        { en: "Please — but more polite and formal / من فضلك بأدب أكثر", ar: "من فضلك بأسلوب أكثر رسمية وأدباً" },
+        { en: "Immediately / فوراً", ar: "فوراً" },
+        { en: "Unfortunately / للأسف", ar: "للأسف" }
+      ],
+      correct: 1,
+      explanation: "Kindly = من فضلك — بس أكثر أدباً ورسمية من Please. بتستخدمها في الإيميلات الرسمية زي اللي بتبعته لفاروق."
+    },
+    {
+      en: "Which phrase is correct? 'I have been working ___ the KM team for 2 years'",
+      ar: "إيه الكلمة الصح في الجملة دي؟ 'اشتغلت ___ فريق KM من سنتين'",
+      options: [
+        { en: "at", ar: "at" },
+        { en: "in", ar: "in" },
+        { en: "on", ar: "on" },
+        { en: "with", ar: "with" }
+      ],
+      correct: 1,
+      explanation: "بنقول 'working IN the team' لأن الـ team هي المكان/البيئة اللي بتشتغل فيها. مش 'at' اللي بتستخدمها مع الشركة (at WE)."
+    },
+    {
+      en: "What does 'on loan' mean in a work context?",
+      ar: "إيه معنى 'on loan' في سياق الشغل؟",
+      options: [
+        { en: "You borrowed money from the company", ar: "اقترضت فلوس من الشركة" },
+        { en: "You are temporarily transferred to another team while staying in your original contract", ar: "أنت منقول مؤقتاً لفريق تاني مع الاحتفاظ بعقدك الأصلي" },
+        { en: "You are on unpaid leave", ar: "أنت في إجازة بدون راتب" },
+        { en: "You are working overtime", ar: "أنت بتشتغل أوفر تايم" }
+      ],
+      correct: 1,
+      explanation: "On loan = معار — يعني منقول مؤقتاً لفريق تاني بس عقدك الأصلي لسه في الفريق القديم. وده وضعك أنت بالظبط في الـ KM team."
+    },
+    {
+      en: "Which is the correct professional closing for an email?",
+      ar: "إيه الختام الصح للإيميل الرسمي؟",
+      options: [
+        { en: "See you / شوفك", ar: "شوفك" },
+        { en: "Best Regards / مع أطيب التحيات", ar: "مع أطيب التحيات" },
+        { en: "Bye / مع السلامة", ar: "مع السلامة" },
+        { en: "Thanks man / شكراً يا صديقي", ar: "شكراً يا صديقي" }
+      ],
+      correct: 1,
+      explanation: "Best Regards هو الأكثر استخداماً في الإيميلات الرسمية. ممكن كمان تستخدم 'Kind Regards' أو 'Regards' بس 'Best Regards' هو الأشيع."
+    },
+    {
+      en: "What does 'proceed' mean in: 'so we can proceed with the update'?",
+      ar: "إيه معنى 'proceed' في الجملة دي؟",
+      options: [
+        { en: "Stop / نوقف", ar: "نوقف" },
+        { en: "Continue / Move forward / نكمل ونتابع", ar: "نكمل ونتابع" },
+        { en: "Delete / نحذف", ar: "نحذف" },
+        { en: "Review / نراجع", ar: "نراجع" }
+      ],
+      correct: 1,
+      explanation: "Proceed = نكمل / نتقدم. 'so we can proceed with the update' = 'حتى نتمكن من المتابعة والتحديث'."
+    },
+  ]
+};
+
+let currentTab = 'ai';
+let currentIndex = 0;
+let score = 0;
+let streak = 0;
+let answered = 0;
+let tabProgress = { ai: 0, js: 0, en: 0 };
+
+function getTotalQuestions() {
+  return Object.values(questions).reduce((a,b) => a + b.length, 0);
+}
+
+function updateCounts() {
+  document.getElementById('cnt-ai').textContent = questions.ai.length;
+  document.getElementById('cnt-js').textContent = questions.js.length;
+  document.getElementById('cnt-en').textContent = questions.en.length;
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  currentIndex = tabProgress[tab];
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.className = 'tab-btn';
+    const tabs = ['ai','js','en'];
+  });
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns[0].className = 'tab-btn' + (tab === 'ai' ? ' active-ai' : '');
+  tabBtns[1].className = 'tab-btn' + (tab === 'js' ? ' active-js' : '');
+  tabBtns[2].className = 'tab-btn' + (tab === 'en' ? ' active-en' : '');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qs = questions[currentTab];
+  const quizArea = document.getElementById('quizArea');
+  const emptyState = document.getElementById('emptyState');
+  const results = document.getElementById('results');
+
+  results.classList.remove('show');
+
+  if (currentIndex >= qs.length) {
+    quizArea.innerHTML = '';
+    emptyState.classList.add('show');
+    // Check if all done
+    const totalDone = Object.keys(tabProgress).reduce((a,k) => a + Math.min(tabProgress[k], questions[k].length), 0);
+    if (totalDone >= getTotalQuestions()) showResults();
+    return;
+  }
+
+  emptyState.classList.remove('show');
+  const q = qs[currentIndex];
+  const tagClass = `tag-${currentTab}`;
+  const tagLabels = { ai: '🤖 AI', js: '⚡ JS', en: '🌍 English' };
+
+  quizArea.innerHTML = `
+    <div class="question-card" id="qCard">
+      <div class="q-meta">
+        <span class="q-num">Q${currentIndex + 1} / ${qs.length}</span>
+        <span class="q-tag ${tagClass}">${tagLabels[currentTab]}</span>
+      </div>
+      <div class="q-text">${q.en}</div>
+      <div class="q-arabic">${q.ar}</div>
+      <div class="options" id="options">
+        ${q.options.map((opt, i) => `
+          <div class="option" id="opt${i}" onclick="selectAnswer(${i})">
+            <div class="opt-letter">${['A','B','C','D'][i]}</div>
+            <div>
+              <div class="opt-text">${opt.en}</div>
+              <div class="opt-arabic">${opt.ar}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  `;
+
+  updateScoreBar();
+}
+
+function selectAnswer(idx) {
+  const q = questions[currentTab][currentIndex];
+  const opts = document.querySelectorAll('.option');
+  const feedback = document.getElementById('feedback');
+  const nextBtn = document.getElementById('nextBtn');
+  const qCard = document.getElementById('qCard');
+
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[q.correct].classList.add('correct');
+
+  if (idx === q.correct) {
+    score += 10;
+    streak++;
+    feedback.className = 'feedback show correct-fb';
+    feedback.innerHTML = `✅ <strong>صح!</strong> ${q.explanation}`;
+  } else {
+    opts[idx].classList.add('wrong');
+    streak = 0;
+    feedback.className = 'feedback show wrong-fb';
+    feedback.innerHTML = `❌ <strong>غلط.</strong> الصح هو "${q.options[q.correct].en}" — ${q.explanation}`;
+  }
+
+  answered++;
+  qCard.classList.add('answered');
+  nextBtn.classList.add('show');
+  updateScoreBar();
+}
+
+function nextQuestion() {
+  currentIndex++;
+  tabProgress[currentTab] = currentIndex;
+  renderQuestion();
+}
+
+function updateScoreBar() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak + (streak >= 3 ? '🔥' : '');
+  const total = getTotalQuestions();
+  const pct = total > 0 ? (answered / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answered} / ${total} Questions`;
+}
+
+function showResults() {
+  const total = getTotalQuestions();
+  const pct = Math.round(score / (total * 10) * 100);
+  let emoji = pct >= 80 ? '🏆' : pct >= 60 ? '💪' : '📚';
+  let msg = pct >= 80 ? 'ممتاز يا أحمد! جاهز للإنترفيو 🎯' : pct >= 60 ? 'كويس! بس في مجال للتحسين 💪' : 'ذاكر أكتر وحاول تاني 📚';
+
+  const results = document.getElementById('results');
+  results.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-score">${pct}%</div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-breakdown">
+      <div class="breakdown-item"><div class="val" style="color:var(--success)">${score}</div><div class="lbl">Points</div></div>
+      <div class="breakdown-item"><div class="val" style="color:var(--accent)">${answered}/${total}</div><div class="lbl">Answered</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 ابدأ من الأول</button>
+  `;
+  results.classList.add('show');
+}
+
+function restartQuiz() {
+  currentTab = 'ai';
+  currentIndex = 0;
+  score = 0;
+  streak = 0;
+  answered = 0;
+  tabProgress = { ai: 0, js: 0, en: 0 };
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('emptyState').classList.remove('show');
+  setTab('ai');
+  updateScoreBar();
+}
+
+// Init
+updateCounts();
+renderQuestion();
+updateScoreBar();
+</script>
+</body>
+</html>

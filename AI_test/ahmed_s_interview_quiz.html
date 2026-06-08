@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmed's Knowledge Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --tab-ai: #3b82f6;
+    --tab-js: #f59e0b;
+    --tab-en: #10b981;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.15));
+    border: 1px solid rgba(59,130,246,0.3);
+    color: var(--accent2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #f1f5f9, #3b82f6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    animation: fadeDown 0.6s ease 0.1s both;
+  }
+
+  .score-item { text-align: center; }
+  .score-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .score-item .lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    margin: 0 1.5rem;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    text-align: center;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.4rem;
+    animation: fadeDown 0.6s ease 0.2s both;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.7rem 1rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+
+  .tab-btn .count {
+    display: inline-block;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.7rem;
+    margin-left: 0.3rem;
+  }
+
+  .tab-btn.active-ai { background: rgba(59,130,246,0.15); color: var(--tab-ai); border: 1px solid rgba(59,130,246,0.3); }
+  .tab-btn.active-js { background: rgba(245,158,11,0.15); color: var(--tab-js); border: 1px solid rgba(245,158,11,0.3); }
+  .tab-btn.active-en { background: rgba(16,185,129,0.15); color: var(--tab-en); border: 1px solid rgba(16,185,129,0.3); }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .question-card.answered::before { opacity: 1; }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .q-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tag-ai { background: rgba(59,130,246,0.15); color: var(--tab-ai); }
+  .tag-js { background: rgba(245,158,11,0.15); color: var(--tab-js); }
+  .tag-en { background: rgba(16,185,129,0.15); color: var(--tab-en); }
+
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .q-arabic {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    direction: rtl;
+    text-align: right;
+    font-style: italic;
+    padding: 0.75rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    border-right: 3px solid var(--accent);
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: rgba(59,130,246,0.4);
+    background: rgba(59,130,246,0.05);
+    transform: translateX(4px);
+  }
+
+  .option.correct {
+    border-color: var(--success);
+    background: rgba(16,185,129,0.08);
+  }
+
+  .option.wrong {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.08);
+  }
+
+  .option.disabled { cursor: not-allowed; }
+
+  .opt-letter {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option.correct .opt-letter { background: var(--success); border-color: var(--success); color: white; }
+  .option.wrong .opt-letter { background: var(--danger); border-color: var(--danger); color: white; }
+
+  .opt-text { font-size: 0.95rem; line-height: 1.4; }
+  .opt-arabic { font-size: 0.8rem; color: var(--muted); direction: rtl; margin-top: 0.2rem; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .feedback.wrong-fb { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+
+  /* NEXT BTN */
+  .next-btn {
+    display: none;
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.3); }
+  .next-btn.show { display: block; animation: fadeUp 0.3s ease; }
+
+  /* RESULTS */
+  .results {
+    display: none;
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .results.show { display: block; }
+
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+
+  .result-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-msg {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .breakdown-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .breakdown-item .lbl {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .restart-btn {
+    padding: 0.9rem 2.5rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.3); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+    display: none;
+  }
+  .empty-state.show { display: block; }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    .tabs { flex-direction: row; }
+    .tab-btn { font-size: 0.75rem; padding: 0.6rem 0.5rem; }
+    .score-bar { flex-wrap: wrap; gap: 1rem; }
+    .progress-wrap { order: 3; flex: 0 0 100%; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="header-badge">Ahmed AbdelZaher — KM Specialist</div>
+    <h1>Interview Quiz</h1>
+    <p>اتدرب وتعلم قبل الإنترفيو 💪</p>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-item">
+      <div class="val" id="scoreVal">0</div>
+      <div class="lbl">Score</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0 / 0 Questions</div>
+    </div>
+    <div class="score-item">
+      <div class="val" id="streakVal">0🔥</div>
+      <div class="lbl">Streak</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active-ai" onclick="setTab('ai')">🤖 AI <span class="count" id="cnt-ai"></span></button>
+    <button class="tab-btn" onclick="setTab('js')">⚡ JS <span class="count" id="cnt-js"></span></button>
+    <button class="tab-btn" onclick="setTab('en')">🌍 EN <span class="count" id="cnt-en"></span></button>
+  </div>
+
+  <div id="quizArea"></div>
+  <div id="emptyState" class="empty-state">
+    <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+    <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:0.5rem">Tab Complete!</div>
+    <div>خلصت كل أسئلة الـ tab ده. جرب tab تاني!</div>
+  </div>
+  <div id="results" class="results"></div>
+
+</div>
+
+<script>
+const questions = {
+  ai: [
+    {
+      en: "In the context of AI tools like ChatGPT, Claude, or Gemini, what does LLM stand for?",
+      ar: "في سياق أدوات الذكاء الاصطناعي، ماذا تعني اختصار LLM؟",
+      options: [
+        { en: "Logic Learning Machine", ar: "آلة التعلم المنطقي" },
+        { en: "Live Language Monitor", ar: "مراقب اللغة المباشر" },
+        { en: "Large Language Model", ar: "نموذج لغوي كبير" },
+        { en: "Linear Logic Matrix", ar: "مصفوفة المنطق الخطي" }
+      ],
+      correct: 2,
+      explanation: "LLM = Large Language Model — النموذج اللغوي الكبير. ده اللي Claude وChatGPT وGemini كلهم مبنيين عليه."
+    },
+    {
+      en: "You ask a coding assistant to write a function, but the code throws an error. What is the most effective way to proceed?",
+      ar: "طلبت من الـ AI يكتبلك كود بس بيطلع error. إيه أحسن طريقة؟",
+      options: [
+        { en: "Abandon the chat and open a new tab with the same question", ar: "اترك الشات وافتح تاب جديد بنفس السؤال" },
+        { en: "Stop using AI and rewrite manually from scratch", ar: "وقف استخدام الـ AI واكتب الكود يدوياً" },
+        { en: "Reply with the exact error message and runtime context so AI can debug", ar: "رد بالـ error message الكاملة والـ context عشان الـ AI يصلح" },
+        { en: "Report the tool as broken to IT department", ar: "بلّغ قسم IT إن الأداة فيها مشكلة" }
+      ],
+      correct: 2,
+      explanation: "الـ AI محتاج يشوف الـ error message والكود عشان يصلح المشكلة صح. كل ما الـ context أكتر كل ما الإجابة أحسن."
+    },
+    {
+      en: "What is RPA in the context of AI and automation?",
+      ar: "إيه هو الـ RPA في سياق الذكاء الاصطناعي والأتمتة؟",
+      options: [
+        { en: "Real-time Processing Algorithm", ar: "خوارزمية المعالجة الفورية" },
+        { en: "Robotic Process Automation", ar: "أتمتة العمليات الروبوتية" },
+        { en: "Remote Protocol Access", ar: "بروتوكول الوصول عن بُعد" },
+        { en: "Rapid Prototyping Application", ar: "تطبيق النمذجة السريعة" }
+      ],
+      correct: 1,
+      explanation: "RPA = Robotic Process Automation — برامج بتعمل المهام الروتينية المتكررة أوتوماتيكياً من غير تدخل بشري."
+    },
+    {
+      en: "What is a Chatbot?",
+      ar: "إيه هو الـ Chatbot؟",
+      options: [
+        { en: "A system that manages customer phone calls", ar: "نظام بيدير مكالمات العملاء" },
+        { en: "A program that responds to customers automatically via text conversation", ar: "برنامج بيرد على العملاء أوتوماتيكياً عبر المحادثة النصية" },
+        { en: "A tool for creating databases", ar: "أداة لإنشاء قواعد البيانات" },
+        { en: "A network security protocol", ar: "بروتوكول أمان شبكات" }
+      ],
+      correct: 1,
+      explanation: "الـ Chatbot هو روبوت المحادثة — بيرد على العملاء أوتوماتيكياً من غير أجينت بشري."
+    },
+    {
+      en: "What is the best way to get better results from an AI tool?",
+      ar: "إيه أحسن طريقة تحصل على نتايج أفضل من أداة الـ AI؟",
+      options: [
+        { en: "Use short and vague prompts", ar: "استخدم prompts قصيرة وغامضة" },
+        { en: "Write detailed and specific prompts with context", ar: "اكتب prompts مفصّلة ومحددة مع السياق" },
+        { en: "Always start a new chat for each question", ar: "دايماً ابدأ شات جديد لكل سؤال" },
+        { en: "Only ask one word at a time", ar: "اسأل كلمة واحدة في كل مرة" }
+      ],
+      correct: 1,
+      explanation: "كل ما الـ prompt أكثر تفصيلاً وتحديداً — كل ما الـ AI بيدي نتيجة أحسن. السياق مهم جداً."
+    },
+    {
+      en: "What does UAT stand for in software and AI tool deployment?",
+      ar: "ماذا يعني UAT في نشر الأنظمة والأدوات؟",
+      options: [
+        { en: "Unified Access Terminal", ar: "طرفية الوصول الموحد" },
+        { en: "User Acceptance Test", ar: "اختبار قبول المستخدم" },
+        { en: "Universal Application Token", ar: "رمز التطبيق الشامل" },
+        { en: "Unique Authorization Technology", ar: "تكنولوجيا الترخيص الفريدة" }
+      ],
+      correct: 1,
+      explanation: "UAT = User Acceptance Test — اختبار بياخد فيه الـ End Users النسخة عشان يجربوها ويتأكدوا إنها بتلبي احتياجاتهم."
+    },
+    {
+      en: "What is a 'Prompt' in generative AI?",
+      ar: "ما هو 'البرومبت' (Prompt) في الذكاء الاصطناعي التوليدي؟",
+      options: [
+        { en: "A script that updates the model's server database", ar: "كود برمجي يقوم بتحديث قاعدة بيانات السيرفر" },
+        { en: "The input instruction or text query given to guide the model's output", ar: "التعليمات المدخلة أو السؤال النصي الموجه لإرشاد مخرجات النموذج" },
+        { en: "A compilation error in Python", ar: "خطأ برمجى يظهر أثناء تشغيل لغة بايثون" },
+        { en: "The speed at which the model generates text", ar: "السرعة التي يقوم بها النموذج لتوليد النصوص" }
+      ],
+      correct: 1,
+      explanation: "الـ Prompt هو الأمر أو السؤال أو النص اللي بتكتبه للـ AI عشان تفهمه إنت عايز منه إيه بالظبط."
+    },
+    {
+      en: "What does the 'Context Window' of an LLM refer to?",
+      ar: "إلى ماذا يشير مصطلح 'نافذة السياق' (Context Window) في الـ LLM؟",
+      options: [
+        { en: "The size of the chat interface window on your screen", ar: "حجم نافذة واجهة المحادثة على شاشة جهازك" },
+        { en: "The maximum amount of text (tokens) the model can read and process at once", ar: "أقصى كمية من النصوص (التوكنز) يستطيع النموذج قراءتها ومعالجتها دفعة واحدة" },
+        { en: "The time limit before the session automatically expires", ar: "الحد الزمني الأقصى قبل انتهاء الجلسة تلقائياً" },
+        { en: "The number of files you can upload simultaneously", ar: "عدد الملفات التي يمكنك رفعها في نفس الوقت" }
+      ],
+      correct: 1,
+      explanation: "الـ Context Window هي سعة الذاكرة اللحظية للنموذج؛ يعني كمية الكلام (التوكنز) اللي يقدر يستوعبها ويربطها ببعض في المرة الواحدة."
+    },
+    {
+      en: "What is a 'Token' in Large Language Models?",
+      ar: "ما هو 'التوكن' (Token) في النماذج اللغوية الكبيرة؟",
+      options: [
+        { en: "A cryptocurrency token used to pay for LLM services", ar: "عملة رقمية تُستخدم للدفع مقابل خدمات الـ LLM" },
+        { en: "A basic unit of text (often a word or sub-word) into which input is split", ar: "وحدة أساسية من النص (غالباً كلمة أو جزء من كلمة) يتم تقسيم المدخلات إليها" },
+        { en: "A security password to access private APIs", ar: "رمز أمان سري لتسجيل الدخول إلى الـ APIs الخاصة" },
+        { en: "The hardware chip used to train generative models", ar: "الرقاقة الإلكترونية المستخدمة لتدريب النماذج" }
+      ],
+      correct: 1,
+      explanation: "التوكن (Token) هو أصغر جزء بيفهم بيه الـ AI الكلام، والكلمة الواحدة عادة بتساوي 1.3 توكن تقريباً."
+    },
+    {
+      en: "What does the 'Temperature' parameter control in AI response generation?",
+      ar: "ماذا يتحكم فيه متغير 'درجة الحرارة' (Temperature) عند توليد إجابة الـ AI؟",
+      options: [
+        { en: "The physical heat of the server GPU hosting the AI", ar: "الحرارة الفعلية للمعالج الرسومي المستضيف للذكاء الاصطناعي" },
+        { en: "The execution speed of the model response", ar: "سرعة تنفيذ إجابة النموذج" },
+        { en: "The level of creativity and randomness in the model's generated text", ar: "مستوى الإبداعية والعشوائية في النصوص المولدة بواسطة النموذج" },
+        { en: "The vocabulary level (easy vs difficult words)", ar: "مستوى صعوبة الكلمات المستخدمة (بسيطة أم صعبة)" }
+      ],
+      correct: 2,
+      explanation: "الـ Temperature بتحدد مدى إبداع أو التزام الـ AI؛ القيمة القريبة من 0 بتخليه دقيق ومنطقي جداً، والقيمة القريبة من 1 بتخليه مبتكر وعشوائي."
+    },
+    {
+      en: "What is 'Hallucination' in Large Language Models?",
+      ar: "ما هي 'الهلوسة' (Hallucination) في النماذج اللغوية الكبيرة؟",
+      options: [
+        { en: "When the model crashes and produces endless syntax errors", ar: "عندما ينهار النظام وينتج أخطاء برمجية لا نهائية" },
+        { en: "When the model generates confident-sounding but factually incorrect outputs", ar: "عندما يقوم النموذج بتوليد إجابات تبدو مقنعة لكنها خاطئة تماماً علمياً أو واقعياً" },
+        { en: "A cyber attack designed to slow down the server response time", ar: "هجوم سيبراني يهدف لإبطاء وقت استجابة السيرفر" },
+        { en: "When the model starts talking in multiple languages in the same sentence", ar: "عندما يبدأ النموذج بالتحدث بلغات متعددة في نفس الجملة" }
+      ],
+      correct: 1,
+      explanation: "الهلوسة (Hallucination) هي لما الـ AI يفتي بثقة تامة! يديك معلومات شكلها صحيحة ومنسقة لكنها كذب أو غير حقيقية."
+    },
+    {
+      en: "What does RAG stand for in the context of advanced AI systems?",
+      ar: "ماذا يعني اختصار RAG في سياق أنظمة الذكاء الاصطناعي المتقدمة؟",
+      options: [
+        { en: "Random Algorithm Generator", ar: "مولد الخوارزميات العشوائي" },
+        { en: "Retrieval-Augmented Generation", ar: "التوليد المعزز بالاسترجاع" },
+        { en: "Recursive Action Graph", ar: "مخطط الأفعال التكرارية" },
+        { en: "Real-time Array Grouping", ar: "تجميع المصفوفات الفوري" }
+      ],
+      correct: 1,
+      explanation: "RAG = Retrieval-Augmented Generation — تقنية بتخلي الـ AI يبحث في ملفاتك أو قواعد بياناتك الخارجية الأول ويجيب منها المعلومات عشان يجاوبك بدقة ومن غير هلوسة."
+    },
+    {
+      en: "What is the process of 'Fine-Tuning' an LLM?",
+      ar: "ما هي عملية 'الضبط الدقيق' (Fine-Tuning) للـ LLM؟",
+      options: [
+        { en: "Changing the CSS of the chat UI to make it load faster", ar: "تعديل تصميم واجهة المحادثة لتسريع تحميل الصفحة" },
+        { en: "Running a code clean-up tool on the model's server files", ar: "تشغيل أداة لتنظيف الكود المصدري على سيرفرات النموذج" },
+        { en: "Further training a pre-trained model on a specific dataset to adapt it to a specialized task", ar: "مواصلة تدريب نموذج تم تدريبه مسبقاً على بيانات محددة لتهيئته لأداء مهمة تخصصية بدقة" },
+        { en: "Asking the model 100 times to correct its answers", ar: "طلب تصحيح الإجابة من النموذج 100 مرة متتالية" }
+      ],
+      correct: 2,
+      explanation: "الـ Fine-Tuning يعني تاخد نموذج ذكي جاهز وتدربه بزيادة على بيانات شركتك أو تخصص معين (طب، قانون) عشان يبقى خبير في الحتة دي بالذات."
+    },
+    {
+      en: "What is a 'System Prompt' (or System Instructions)?",
+      ar: "ما هو 'برومبت النظام' (System Prompt / System Instructions)؟",
+      options: [
+        { en: "A prompt that can only be written by system administrators", ar: "أمر لا يمكن كتابته إلا بواسطة مديري النظام" },
+        { en: "Instructions that define the model's identity, tone, and behavioral boundaries before user interaction", ar: "تعليمات تحدد هوية النموذج، نبرته، وحدوده السلوكية قبل بدء التفاعل مع المستخدم" },
+        { en: "An automated error message when the AI system fails", ar: "رسالة خطأ تظهر تلقائياً عند فشل نظام الذكاء الاصطناعي" },
+        { en: "The code that runs the server operating system", ar: "الكود البرمجي الذي يشغل نظام تشغيل السيرفر" }
+      ],
+      correct: 1,
+      explanation: "الـ System Prompt هو التوجيه الأساسي الخفي اللي المطور بيكتبه للـ AI عشان يقوله مثلاً: 'أنت مساعد خدمة عملاء ودود ولا تتحدث في السياسة أبداً'."
+    },
+    {
+      en: "What is 'Few-Shot Prompting'?",
+      ar: "ما هو 'توجيه القليل من المحاولات' (Few-Shot Prompting)؟",
+      options: [
+        { en: "Giving the model only a few seconds to respond", ar: "إعطاء النموذج ثوانٍ قليلة جداً للإجابة" },
+        { en: "Providing the LLM with a few examples of desired input and output behaviors in the prompt", ar: "تقديم أمثلة قليلة توضح المدخلات والمخرجات المطلوبة داخل الـ Prompt لمساعدة النموذج على الفهم" },
+        { en: "Limiting the user to only 5 messages per hour", ar: "تحديد حد أقصى للمستخدم بـ 5 رسائل فقط في الساعة" },
+        { en: "Training a model with only a small number of parameters", ar: "تدريب نموذج ذو عدد معلمات صغير جداً" }
+      ],
+      correct: 1,
+      explanation: "الـ Few-shot Prompting يعني تدي الـ AI مثالين أو تلاتة للنتيجة اللي إنت مستنيها عشان يفهم التنسيق اللي عايزه ويمشي عليه."
+    },
+    {
+      en: "What is 'Zero-Shot Prompting'?",
+      ar: "ما هو 'توجيه صفر محاولات' (Zero-Shot Prompting)؟",
+      options: [
+        { en: "Asking the model a question without providing any examples of the expected output", ar: "سؤال النموذج مباشرة دون إعطائه أي أمثلة مسبقة على المخرجات المتوقعة" },
+        { en: "An error when the prompt contains zero tokens", ar: "خطأ برمجي يحدث عندما يحتوي الأمر على صفر توكنز" },
+        { en: "A model that doesn't have any intelligence", ar: "نموذج لا يحتوي على أي نسبة ذكاء" },
+        { en: "Writing a prompt that gets rejected by the system", ar: "كتابة أمر يتم رفضه تلقائياً بواسطة النظام" }
+      ],
+      correct: 0,
+      explanation: "الـ Zero-shot يعني تطلب من الـ AI يعمل حاجة علطول من غير ما تديله أي مثال توضيحي، وتعتمد على ذكائه العام."
+    },
+    {
+      en: "What is 'Chain of Thought (CoT)' prompting?",
+      ar: "ما هو توجيه 'سلسلة الأفكار' (Chain of Thought - CoT)؟",
+      options: [
+        { en: "Connecting multiple LLMs together in a pipeline", ar: "ربط عدة نماذج لغوية ببعضها في خط إنتاج برمجى واحد" },
+        { en: "Encouraging the model to output its step-by-step reasoning process before giving the final answer", ar: "تشجيع النموذج على كتابة خطوات تفكيره المنطقي خطوة بخطوة قبل إعطاء الإجابة النهائية" },
+        { en: "A database structure for storing text files", ar: "هيكل قاعدة بيانات لحفظ النصوص والملفات" },
+        { en: "A design pattern for styling chat applications", ar: "نمط تصميمي لتنسيق شكل تطبيقات المحادثة" }
+      ],
+      correct: 1,
+      explanation: "تقنية CoT هي لما تقول للـ AI 'فكر خطوة بخطوة' (think step-by-step)، وده بيخليه يحلل المشاكل المعقدة والرياضية بدقة أعلى بكتير."
+    },
+    {
+      en: "What does RLHF stand for in LLM training?",
+      ar: "ماذا يعني اختصار RLHF في تدريب النماذج اللغوية؟",
+      options: [
+        { en: "Rapid Logic Handling Framework", ar: "إطار المعالجة المنطقية السريعة" },
+        { en: "Reinforcement Learning from Human Feedback", ar: "التعلم بالتعزيز من التغذية الراجعة البشرية" },
+        { en: "Remote Language Host Filter", ar: "فلتر مستضيف اللغة عن بعد" },
+        { en: "Redundant Loss Hyperparameter Function", ar: "دالة المعلمات الفائقة الخسارة المتكررة" }
+      ],
+      correct: 1,
+      explanation: "RLHF = Reinforcement Learning from Human Feedback. خطوة تدريبية هامة بيقوم فيها مدربون بشر بتقييم إجابات الـ AI عشان يخلوا تصرفاته آمنة ومفيدة للبشر."
+    },
+    {
+      en: "What is an 'Embedding' in AI?",
+      ar: "ما هو 'التضمين' (Embedding) في الذكاء الاصطناعي؟",
+      options: [
+        { en: "Embedding HTML code into a website", ar: "تضمين كود HTML داخل الموقع الإلكتروني" },
+        { en: "Representing words, phrases, or data as high-dimensional numerical vectors", ar: "تمثيل الكلمات أو الجمل كمتجهات رقمية في فضاء متعدد الأبعاد يعبر عن معناها" },
+        { en: "Compressing an AI model to run on a mobile device", ar: "ضغط نموذج الذكاء الاصطناعي ليعمل على الهاتف المحمول" },
+        { en: "Installing a hard drive into an AI server", ar: "تركيب قرص صلب داخل سيرفر الذكاء الاصطناعي" }
+      ],
+      correct: 1,
+      explanation: "الـ Embedding هو تحويل الكلمات لمجموعة أرقام (متجهات) بتعبر عن معناها، عشان الكمبيوتر يقدر يقيس مدى تشابه الكلمات في المعنى رياضياً."
+    },
+    {
+      en: "What is a 'Vector Database' optimized for?",
+      ar: "ما الشيء الذي تم تحسين 'قواعد البيانات المتجهة' (Vector Database) للقيام به؟",
+      options: [
+        { en: "Storing relational SQL tables with primary keys", ar: "تخزين الجداول العلاقاتية SQL مع المفاتيح الأساسية" },
+        { en: "Storing and performing similarity searches on high-dimensional vectors (embeddings)", ar: "تخزين وإجراء عمليات البحث عن التشابه في المتجهات الرقمية عالية الأبعاد" },
+        { en: "Hosting web images and video files", ar: "استضافة الصور وملفات الفيديو الخاصة بالويب" },
+        { en: "Running backup files of the operating system", ar: "تشغيل ملفات النسخ الاحتياطي لنظام التشغيل" }
+      ],
+      correct: 1,
+      explanation: "الـ Vector Database هي قاعدة بيانات مخصصة للـ Embeddings؛ بتسمح للـ AI يدور بسرعة فائقة على المستندات المتشابهة في 'المعنى' مش بس في الحروف."
+    },
+    {
+      en: "What is the core architecture behind modern LLMs like GPT-4, Claude, and Gemini?",
+      ar: "ما هي المعمارية الأساسية (Architecture) التي بنيت عليها النماذج الحديثة مثل GPT-4 و Claude و Gemini؟",
+      options: [
+        { en: "Convolutional Neural Network (CNN)", ar: "الشبكات العصبية الالتفافية" },
+        { en: "Transformer Architecture", ar: "معمارية المحولات (Transformer)" },
+        { en: "Recurrent Neural Network (RNN)", ar: "الشبكات العصبية المتكررة" },
+        { en: "Decision Tree Forest", ar: "غابات أشجار القرار" }
+      ],
+      correct: 1,
+      explanation: "معمارية الـ Transformer (التي قدمتها جوجل عام 2017) هي الثورة الحقيقية اللي مكنت النماذج من معالجة الجمل كاملة وفهم السياق بشكل خارق."
+    },
+    {
+      en: "What does the 'Self-Attention' mechanism do in a Transformer?",
+      ar: "ماذا تفعل آلية 'الانتباه الذاتي' (Self-Attention) في الـ Transformer؟",
+      options: [
+        { en: "Alerts the system administrator when the server is overloaded", ar: "تنبه مدير النظام عند وجود ضغط زائد على السيرفر" },
+        { en: "Allows the model to weigh the importance and relationships of different words in a sentence, regardless of distance", ar: "تسمح للنموذج بتقدير أهمية وعلاقة الكلمات ببعضها البعض داخل الجملة مهما كانت المسافة بينها" },
+        { en: "Stops the model from responding to unsafe prompts", ar: "تمنع النموذج من الاستجابة للأوامر غير الآمنة" },
+        { en: "Deletes duplicate data from the training set", ar: "تحذف البيانات المكررة من مجموعة التدريب" }
+      ],
+      correct: 1,
+      explanation: "آلية الـ Self-Attention بتخلي الـ AI يركز على الكلمات المرتبطة ببعضها؛ مثلاً في جملة 'الكلب لم يعبر الشارع لأنه كان متعباً'، بتخليه يفهم إن كلمة 'كان' تعود على 'الكلب'."
+    },
+    {
+      en: "What is MoE (Mixture of Experts) in advanced neural networks?",
+      ar: "ما هو الـ MoE (خليط الخبراء) في الشبكات العصبية المتقدمة؟",
+      options: [
+        { en: "A team of human developers checking AI code", ar: "فريق من المطورين البشر يراجعون أكواد الذكاء الاصطناعي" },
+        { en: "An architecture that routes inputs only to specific, highly specialized sub-networks (experts) to save compute", ar: "معمارية توجه المدخلات فقط إلى شبكات فرعية متخصصة (خبراء) لتوفير قوة الحوسبة وتسريع الاستجابة" },
+        { en: "A strategy of combining multiple web browsers", ar: "استراتيجية دمج متصفحات ويب متعددة" },
+        { en: "An evaluation dataset created by academic professors", ar: "مجموعة بيانات تقييمية تم إنشاؤها بواسطة أساتذة أكاديميين" }
+      ],
+      correct: 1,
+      explanation: "تقنية MoE بتخلي النموذج ضخم جداً بس سريع وموفر؛ لأنه بيشغل جزء صغير من الشبكة (الخبير المناسب للموضوع) وباقي الأجزاء بتفضل مريحة."
+    },
+    {
+      en: "What is LoRA (Low-Rank Adaptation) in the context of PEFT?",
+      ar: "ما هو الـ LoRA (التكيف منخفض الرتبة) في سياق تدريب النماذج؟",
+      options: [
+        { en: "A way to reduce the subscription price of LLM APIs", ar: "طريقة لتقليل سعر الاشتراك في واجهات برمجة تطبيقات الـ LLM" },
+        { en: "An efficient fine-tuning method that freezes base model weights and injects small trainable rank decomposition matrices", ar: "طريقة تدريب فعالة تقوم بتجميد أوزان النموذج الأساسي وإضافة مصفوفات صغيرة قابلة للتدريب لتوفير الذاكرة والوقت" },
+        { en: "A programming language developed for AI design", ar: "لغة برمجة تم تطويرها لتصميم نماذج الذكاء الاصطناعي" },
+        { en: "A cloud platform for deploying chatbot interfaces", ar: "منصة سحابية لنشر واجهات مستخدم روبوتات المحادثة" }
+      ],
+      correct: 1,
+      explanation: "LoRA هو اختراع عبقري بيسمحلك تعمل Fine-tuning لنموذج كبير على جهاز إمكانياته متوسطة، لأنه بيجمد أوزان النموذج الأصلي وبيعدل في طبقة خارجية خفيفة جداً."
+    },
+    {
+      en: "What is 'Quantization' of a neural network?",
+      ar: "ما هي عملية 'الكمية' (Quantization) للشبكة العصبية؟",
+      options: [
+        { en: "Counting the exact number of words generated per second", ar: "عد الكلمات الدقيقة التي يتم توليدها في الثانية" },
+        { en: "Reducing model size by converting weights from high-precision floating-point numbers to lower-precision representations (e.g. FP32 to INT8)", ar: "تقليص حجم النموذج بتحويل أوزانه من أرقام عشرية عالية الدقة إلى تمثيل منخفض الدقة لتسريع التشغيل وتقليل الذاكرة" },
+        { en: "Multiplying the dataset size by four", ar: "مضاعفة حجم مجموعة البيانات التدريبية بمقدار أربع مرات" },
+        { en: "A hardware benchmarking process for AI computers", ar: "عملية قياس أداء قطع الأجهزة لأجهزة كمبيوتر الذكاء الاصطناعي" }
+      ],
+      correct: 1,
+      explanation: "الـ Quantization بيصغر حجم الـ AI ويخليه يشتغل على الموبايل واللابتوب العادي عن طريق تقريب الأرقام العشرية المعقدة (أوزان النموذج) لأرقام أصغر وأبسط."
+    },
+    {
+      en: "What happens when you exceed the context window token limit in a conversation?",
+      ar: "ماذا يحدث عندما تتجاوز حد توكنز 'نافذة السياق' في محادثة مستمرة؟",
+      options: [
+        { en: "The system immediately bills your credit card for extra usage", ar: "يقوم النظام فوراً بخصم مبالغ إضافية من بطاقتك الائتمانية" },
+        { en: "The model 'forgets' the earliest parts of the conversation to accommodate new tokens", ar: "يبدأ النموذج في 'نسيان' الأجزاء الأولى من المحادثة ليوفر مساحة للتوكنز الجديدة" },
+        { en: "The chat window crashes and turns completely blank", ar: "تنهار نافذة المحادثة وتصبح فارغة تماماً" },
+        { en: "The model automatically switches to speak only in English", ar: "يتحول النموذج تلقائياً للتحدث باللغة الإنجليزية فقط" }
+      ],
+      correct: 1,
+      explanation: "لما الشات يطول أوي وتعدي الـ Context Limit، الـ AI بينسى أول كلام قلتهوله في الشات عشان يقدر يستقبل الكلام الجديد."
+    },
+    {
+      en: "What is 'Prompt Injection'?",
+      ar: "ما هو 'حقن البرومبت' (Prompt Injection)؟",
+      options: [
+        { en: "Injecting custom styling into the chatbot text box", ar: "إدخال تصميمات مخصصة داخل صندوق نص المحادثة" },
+        { en: "A security vulnerability where malicious input bypasses system instructions and hijacks the AI's behavior", ar: "ثغرة أمنية يقوم فيها المستخدم بإدخال نصوص خبيثة تلتف على تعليمات النظام وتتحكم في تصرفات الـ AI" },
+        { en: "An official API method to load prompt templates faster", ar: "طريقة رسمية في الـ API لتحميل قوالب البرومبت بشكل أسرع" },
+        { en: "Automating the typing of prompts using a browser extension", ar: "أتمتة كتابة الأوامر باستخدام إضافات المتصفح" }
+      ],
+      correct: 1,
+      explanation: "Prompt Injection هو نوع من الاختراق؛ المستخدم بيكتب كلام يخدع بيه الـ AI ويخليه يكسر القواعد الأمنية اللي المطور حاططها."
+    },
+    {
+      en: "What is 'Agentic AI'?",
+      ar: "ما هو 'الذكاء الاصطناعي الوكيل' (Agentic AI)؟",
+      options: [
+        { en: "An AI system that is managed by a human real estate agent", ar: "نظام ذكاء اصطناعي يديره وكيل عقاري بشري" },
+        { en: "Autonomous AI systems designed to plan, execute multi-step tasks, use external tools, and make decisions to reach a goal", ar: "أنظمة ذكاء اصطناعي مستقلة قادرة على التخطيط، تنفيذ مهام متعددة الخطوات، استخدام أدوات خارجية، واتخاذ القرارات للوصول لهدف معين" },
+        { en: "An AI model that only generates images of agents", ar: "نموذج ذكاء اصطناعي يقتصر عمله على توليد صور للوكلاء" },
+        { en: "A customer support bot that can only reply with pre-written templates", ar: "روبوت دعم عملاء لا يرد إلا بنصوص جاهزة مسبقاً" }
+      ],
+      correct: 1,
+      explanation: "الـ Agentic AI هو الجيل الجديد من الـ AI؛ مش مجرد بيرد على سؤالك، ده وكيل ذكي يقدر يخطط وينفذ خطوات ويكلم سيرفرات تانية عشان يخلص مهمة كاملة لوحده."
+    },
+    {
+      en: "What does 'Function Calling / Tool Use' allow an LLM to do?",
+      ar: "ماذا تتيح ميزة 'استدعاء الدوال / استخدام الأدوات' (Function Calling / Tool Use) للـ LLM؟",
+      options: [
+        { en: "Execute binary code directly on the user's processor", ar: "تشغيل ملفات نظام ثنائية مباشرة على معالج المستخدم" },
+        { en: "Output structured JSON indicating it needs to invoke an external API or run a function with specific parameters", ar: "إخراج بيانات مهيكلة بصيغة JSON تعبر عن رغبته في استدعاء API خارجي أو تشغيل دالة بمعاملات محددة" },
+        { en: "Create 3D graphics in the chat window", ar: "إنشاء رسومات ثلاثية الأبعاد داخل نافذة المحادثة" },
+        { en: "Reinstall the server database driver automatically", ar: "إعادة تثبيت مشغل قاعدة بيانات السيرفر تلقائياً" }
+      ],
+      correct: 1,
+      explanation: "ميزة الـ Function Calling بتخلي الـ AI يقولك: 'أنا محتاج أعرف الطقس، لو سمحت شغل دالة getWeather بالمتغير Cairo'، فجهازك يشغلها ويديله النتيجة."
+    },
+    {
+      en: "What is 'Overfitting' in Machine Learning?",
+      ar: "ما هو 'الفرط في التخصيص' (Overfitting) في تعلم الآلة؟",
+      options: [
+        { en: "When the model is too big to fit in GPU memory", ar: "عندما يكون حجم النموذج كبيراً جداً بحيث لا يتسع في ذاكرة المعالج الرسومي" },
+        { en: "When a model learns the training data too perfectly including noise, but performs poorly on new unseen data", ar: "عندما يحفظ النموذج بيانات التدريب بشكل مثالي جداً مع الشوائب، لكنه يعطي نتائج سيئة ومخيبة عند تجربة بيانات جديدة" },
+        { en: "Using too many web browsers to train a single neural network", ar: "استخدام متصفحات ويب كثيرة جداً لتدريب شبكة عصبية واحدة" },
+        { en: "A physical design defect in AI microchips", ar: "عيب في التصميم الفيزيائي لرقائق الذكاء الاصطناعي" }
+      ],
+      correct: 1,
+      explanation: "الـ Overfitting يعني الـ AI 'حافظ مش فاهم'؛ بيبهرك بنتيجة 100% في بيانات الامتحانات اللي اتدرب عليها، بس لما تديله سؤال خارجي جديد بيسقط."
+    },
+    {
+      en: "What is the key difference between Supervised and Unsupervised Learning?",
+      ar: "ما الفارق الجوهري بين التعلم الخاضع للإشراف (Supervised) وغير الخاضع للإشراف (Unsupervised)؟",
+      options: [
+        { en: "Supervised uses labeled data (input-output pairs); Unsupervised finds hidden patterns in unlabeled data", ar: "الخاضع للإشراف يستخدم بيانات مصنفة (مدخلات ومخرجات معروفة)؛ وغير الخاضع للإشراف يستنبط الأنماط المخفية في بيانات غير مصنفة" },
+        { en: "Supervised is done by human teachers; Unsupervised is done completely without computers", ar: "الخاضع للإشراف يقوم به مدرسون بشر؛ وغير الخاضع للإشراف يتم بدون حواسيب تماماً" },
+        { en: "Supervised is only for text; Unsupervised is only for images", ar: "الخاضع للإشراف مخصص للنصوص فقط؛ وغير الخاضع للإشراف مخصص للصور فقط" },
+        { en: "Supervised is slow; Unsupervised is instantaneous", ar: "الخاضع للإشراف بطيء جداً؛ وغير الخاضع للإشراف فوري ولحظي" }
+      ],
+      correct: 0,
+      explanation: "الـ Supervised بتدرب الـ AI وتديله الإجابة الصح مع كل سؤال (مثلاً: صورة تفاحة مكتوب تحتها تفاحة)، أما الـ Unsupervised بتديله كومة بيانات وتقوله: 'عيش إنت وطلعلي الأنماط المشتركة'."
+    },
+    {
+      en: "What is the role of 'Gradient Descent' in AI?",
+      ar: "ما هو دور 'الانحدار التدريجي' (Gradient Descent) في الذكاء الاصطناعي؟",
+      options: [
+        { en: "A security measure to prevent model weight leaks", ar: "إجراء أمني لمنع تسريب أوزان النموذج" },
+        { en: "An optimization algorithm used to minimize the loss function by iteratively updating model weights", ar: "خوارزمية تحسين تُستخدم لتقليل نسبة خطأ النموذج تدريجياً عن طريق تعديل الأوزان بشكل متكرر" },
+        { en: "A protocol to speed up image generation times", ar: "بروتوكول مخصص لتسريع وقت توليد الصور" },
+        { en: "The process of moving old server files to cold storage", ar: "عملية نقل ملفات السيرفر القديمة إلى التخزين البارد" }
+      ],
+      correct: 1,
+      explanation: "الـ Gradient Descent هي الخوارزمية الرياضية اللي بتخلي الـ AI يتعلم من أخطائه ويعدل أوزانه خطوة بخطوة عشان يوصل لأقل نسبة خطأ ممكنة."
+    },
+    {
+      en: "What is 'Backpropagation'?",
+      ar: "ما هو 'الانتشار الخلفي للأخطاء' (Backpropagation)؟",
+      options: [
+        { en: "Copying backup database files to previous servers", ar: "نسخ ملفات قاعدة البيانات الاحتياطية إلى السيرفرات السابقة" },
+        { en: "An algorithm that calculates gradients of the loss function to update the neural network's weights backwards", ar: "خوارزمية تحسب قيمة الخطأ وتوزعه بشكل عكسي من النهاية للبداية لتعديل أوزان الروابط العصبية في الشبكة" },
+        { en: "The speed of sending internet signals back and forth", ar: "سرعة إرسال واستقبال إشارات الإنترنت عبر الشبكة" },
+        { en: "A security attack targeting AI feedback forms", ar: "هجوم أمني يستهدف نماذج تقييم أداء الذكاء الاصطناعي" }
+      ],
+      correct: 1,
+      explanation: "الـ Backpropagation هي عملية حسابية ترجيعية؛ بعد ما الشبكة تطلع إجابة غلط، بنمشي بظهرنا في الشبكة عشان نعرف مين من الخلايا العصبية تسبب في الخطأ ده ونصلحه."
+    },
+    {
+      en: "Why do neural networks require 'Activation Functions' (like ReLU or Softmax)?",
+      ar: "لماذا تحتاج الشبكات العصبية لـ 'دوال التنشيط' (Activation Functions) مثل ReLU أو Softmax؟",
+      options: [
+        { en: "To keep the CPU cool during heavy execution cycles", ar: "للحفاظ على برودة المعالج أثناء عمليات التشغيل المعقدة" },
+        { en: "To introduce non-linearity, allowing the network to learn complex non-linear patterns", ar: "لإدخال العوامل غير الخطية (Non-linearity) لتمكين الشبكة من فهم وحل العلاقات والأنماط المعقدة" },
+        { en: "To format the console logs into clean tables", ar: "لتنسيق سجلات الأخطاء البرمجية في جداول نظيفة" },
+        { en: "To automatically save trained weights to the hard drive", ar: "لحفظ الأوزان المدربة تلقائياً في القرص الصلب" }
+      ],
+      correct: 1,
+      explanation: "دوال التنشيط (Activation Functions) بتضيف مرونة غير خطية؛ من غيرها، هتبقى الشبكة العصبية مجرد معادلة خطية بسيطة مش هتقدر تفهم العلاقات المعقدة زي الصور والكلام."
+    },
+    {
+      en: "What is the primary usage of a 'Convolutional Neural Network' (CNN)?",
+      ar: "ما هو الاستخدام الرئيسي للشبكات العصبية الالتفافية (CNN)؟",
+      options: [
+        { en: "Processing tabular relational payroll databases", ar: "معالجة قواعد بيانات المرتبات العلاقاتية وجداول البيانات" },
+        { en: "Computer vision and image/video classification tasks", ar: "الرؤية الحاسوبية ومهام تصنيف وفهم الصور والفيديو" },
+        { en: "Generating standard SQL queries from text", ar: "توليد استعلامات قواعد البيانات SQL من النصوص" },
+        { en: "Managing server load balancing during traffic spikes", ar: "إدارة توزيع ضغط تصفح المستخدمين على السيرفرات" }
+      ],
+      correct: 1,
+      explanation: "الـ CNNs هي الخلايا العصبية المتخصصة في البصر؛ ممتازة جداً في مسح ومعالجة الصور وتحديد العناصر اللي جواها."
+    },
+    {
+      en: "What is 'AI Alignment'?",
+      ar: "ما هي 'محاذاة الذكاء الاصطناعي' (AI Alignment)؟",
+      options: [
+        { en: "Aligning text boxes to the center of the web page", ar: "محاذاة الصناديق النصية لمنتصف صفحة الويب" },
+        { en: "The process of steering AI systems towards humans' intended goals, preferences, and ethical principles", ar: "عملية توجيه وتطوير أنظمة الذكاء الاصطناعي لتتوافق مع أهداف البشر، تفضيلاتهم، ومبادئهم الأخلاقية والأمنية" },
+        { en: "Synchronizing the database clocks across servers", ar: "مزامنة توقيت ساعات قواعد البيانات عبر السيرفرات المختلفة" },
+        { en: "Formatting the AI's Python code according to standards", ar: "تنسيق كود لغة بايثون للذكاء الاصطناعي حسب المعايير القياسية" }
+      ],
+      correct: 1,
+      explanation: "محاذاة الذكاء الاصطناعي (AI Alignment) هي تأمين المستقبل؛ عشان نضمن إن الـ AI لما يتطور ويبقى خارق الذكاء يفضل دايماً في خدمة البشر وصديق ليهم وميضرهمش."
+    },
+    {
+      en: "What does RLHF use to rate and guide AI answers during training?",
+      ar: "ماذا تستخدم آلية RLHF لتقييم وتوجيه إجابات الـ AI أثناء التدريب؟",
+      options: [
+        { en: "Automated compiler warning checks", ar: "فحوصات الأخطاء البرمجية التلقائية للمترجم" },
+        { en: "Human feedback and preference scores", ar: "التقييمات والتغذية الراجعة من مقيمين بشر" },
+        { en: "GPU temperature levels", ar: "مستويات درجة حرارة كروت الشاشة" },
+        { en: "Random choice functions", ar: "دوال الاختيار العشوائي" }
+      ],
+      correct: 1,
+      explanation: "الـ RLHF بتعتمد على بشر حقيقيين بيراجعوا إجابات الـ AI وبيدوها تقييم؛ الكويسة بتاخد جايزة والسيئة بتاخد عقاب عشان يتعلم."
+    },
+    {
+      en: "What does 'Pre-training' of an LLM involve?",
+      ar: "على ماذا تشتمل مرحلة 'التدريب المسبق' (Pre-training) للـ LLM؟",
+      options: [
+        { en: "Writing CSS rules before building the app", ar: "كتابة قواعد التنسيق CSS قبل بناء التطبيق" },
+        { en: "Training the model on massive unlabelled text data to learn grammar, facts, and reasoning", ar: "تدريب النموذج على كميات مهولة من النصوص غير المصنفة ليتعلم القواعد اللغوية، معلومات العالم، ومنطق التفكير العام" },
+        { en: "Testing the chat application with 10 user accounts", ar: "تجربة تطبيق المحادثة باستخدام 10 حسابات لمستخدمين تجريبيين" },
+        { en: "Purchasing server computers before coding", ar: "شراء أجهزة السيرفرات قبل البدء في كتابة الأكواد" }
+      ],
+      correct: 1,
+      explanation: "التدريب المسبق (Pre-training) هو مرحلة الـ Kindergarten للـ AI؛ بيقرا فيها الإنترنت كله عشان يتعلم لغة وقواعد ومعلومات عامة."
+    },
+    {
+      en: "What is BPE (Byte Pair Encoding) in NLP?",
+      ar: "ما هو الـ BPE (ترميز زوج البايت) في معالجة اللغات الطبيعية؟",
+      options: [
+        { en: "A database compression technique for video streaming", ar: "تقنية ضغط قواعد بيانات مخصصة لبث الفيديو" },
+        { en: "A tokenization algorithm that iteratively merges the most frequent pairs of bytes/characters", ar: "خوارزمية لتقطيع النصوص (Tokenization) تقوم بدمج أزواج الحروف الأكثر تكراراً لإنشاء مفردات لغوية" },
+        { en: "A security protocol for encrypting user chats", ar: "بروتوكول أمني لتشفير محادثات المستخدمين" },
+        { en: "A network routing system for cloud clusters", ar: "نظام توجيه شبكات سحابية لمجموعات السيرفرات" }
+      ],
+      correct: 1,
+      explanation: "الـ BPE هي طريقة التقطيع اللي الـ AI بيستخدمها عشان يقسم الكلمات الطويلة لأجزاء صغيرة (Tokens) مألوفة ليه عشان يعرف يعالجها بسهولة."
+    },
+    {
+      en: "What is 'Semantic Search'?",
+      ar: "ما هو 'البحث الدلالي' (Semantic Search)؟",
+      options: [
+        { en: "Searching for syntax errors in your Javascript code", ar: "البحث عن الأخطاء اللغوية البرمجية في كود جافا سكريبت الخاص بك" },
+        { en: "Searching based on meaning and intent of the query rather than exact keyword matching", ar: "البحث القائم على فهم المعنى والسياق والنية وراء السؤال بدلاً من مجرد مطابقة الكلمات الحرفية" },
+        { en: "A tool to search for files on your operating system", ar: "أداة للبحث عن الملفات داخل نظام التشغيل" },
+        { en: "Checking if a specific image exists in a database", ar: "التحقق من وجود صورة محددة داخل قاعدة بيانات الصور" }
+      ],
+      correct: 1,
+      explanation: "البحث الدلالي (Semantic Search) بيخليك لما تبحث عن 'كائن أليف ينبح' تطلعلك نتائج عن 'الكلاب'، لأنه بيفهم المعنى مش بس تكرار الكلمة الحرفية."
+    },
+    {
+      en: "What is 'Multimodality' in AI?",
+      ar: "ما هي 'متعددة الوسائط' (Multimodality) في الذكاء الاصطناعي؟",
+      options: [
+        { en: "Connecting the AI to multiple computer networks simultaneously", ar: "ربط نظام الذكاء الاصطناعي بعدة شبكات حاسوبية في نفس الوقت" },
+        { en: "The ability of a model to process and generate multiple types of data (e.g. text, images, audio, video)", ar: "قدرة النموذج على معالجة وتوليد أنواع مختلفة ومتعددة من البيانات (مثل النصوص، الصور، الصوت، والفيديو)" },
+        { en: "Allowing multiple users to edit the same chat prompt", ar: "السماح لأكثر من مستخدم بالتعديل على نفس البرومبت" },
+        { en: "Running the AI on multiple CPU cores at once", ar: "تشغيل الذكاء الاصطناعي على عدة أنوية معالجة في نفس الوقت" }
+      ],
+      correct: 1,
+      explanation: "متعددة الوسائط (Multimodality) هي لما الـ AI يقدر 'يشوف' و'يسمع' و'يتكلم'؛ يعني بيفهم صور وفيديو وصوت بجانب النصوص العادية."
+    },
+    {
+      en: "What is 'Bias in AI' usually caused by?",
+      ar: "بماذا يتسبب 'الانحياز في الذكاء الاصطناعي' (Bias in AI) عادة؟",
+      options: [
+        { en: "Incorrect server memory card installations", ar: "التركيب الخاطئ لبطاقات الذاكرة الخاصة بالسيرفرات" },
+        { en: "Biased or unrepresentative training data, or biased labeling processes", ar: "البيانات التدريبية المنحازة أو غير الشاملة، أو عمليات التصنيف والوسم البشري المنحازة" },
+        { en: "Using too many programming languages to write the AI backend", ar: "استخدام لغات برمجة كثيرة جداً لكتابة النظام الخلفي للذكاء الاصطناعي" },
+        { en: "Writing prompts that are too long for the LLM", ar: "كتابة أوامر برومبت طويلة جداً بالنسبة للـ LLM" }
+      ],
+      correct: 1,
+      explanation: "الانحياز (Bias) بيحصل لأن الـ AI بيتعلم من بيانات البشر؛ فلو البيانات دي فيها تمييز ضد فئة معينة، الـ AI هيطلع هو كمان منحاز وضد الفئة دي."
+    },
+    {
+      en: "Why is a GPU (Graphics Processing Unit) preferred over a CPU for training neural networks?",
+      ar: "لماذا يُفضل المعالج الرسومي (GPU) على المعالج المركزي (CPU) لتدريب الشبكات العصبية؟",
+      options: [
+        { en: "GPUs are cheaper and consume much less electrical power", ar: "لأن الـ GPUs أرخص ثمناً وتستهلك طاقة كهربائية أقل بكثير" },
+        { en: "GPUs are optimized for massive parallel processing of matrix multiplications", ar: "لأن الـ GPUs مصممة خصيصاً للمعالجة المتوازية الفائقة لضرب المصفوفات الرياضية بآلاف الأنوية" },
+        { en: "GPUs have built-in web browsers to fetch datasets directly", ar: "لأن الـ GPUs تحتوي على متصفحات ويب مدمجة لجلب البيانات مباشرة" },
+        { en: "CPUs cannot run Python scripts at all", ar: "لأن المعالجات المركزية لا يمكنها تشغيل لغة بايثون على الإطلاق" }
+      ],
+      correct: 1,
+      explanation: "الـ GPU جواه آلاف الأنوية الصغيرة اللي بتقدر تعمل ملايين عمليات ضرب المصفوفات الحسابية (الأساس الرياضي للـ AI) في نفس اللحظة بالتوازي، عكس الـ CPU اللي بيعملها ورا بعض."
+    },
+    {
+      en: "What does 'Context Drift' refer to?",
+      ar: "إلى ماذا يشير مصطلح 'انحراف السياق' (Context Drift)؟",
+      options: [
+        { en: "The loss of focus or logical consistency of an LLM as a long conversation progresses", ar: "فقدان النموذج لتركيزه أو اتساقه المنطقي مع طول وتفرع المحادثة المستمرة" },
+        { en: "Moving the physical servers from one country to another", ar: "نقل السيرفرات الفعلية من بلد إلى بلد آخر" },
+        { en: "Changing the font size of the chatbot interface randomly", ar: "تغيير حجم خط واجهة روبوت المحادثة بشكل عشوائي" },
+        { en: "Updating the model architecture while it is online", ar: "تحديث معمارية النموذج أثناء اتصاله بالإنترنت وتفاعله" }
+      ],
+      correct: 0,
+      explanation: "انحراف السياق (Context Drift) بيحصل لما تقعد ترغي مع الـ AI في مواضيع كتيرة ومتشعبة؛ فتبدأ تلاحظ إنه بدأ يشت ويجاوب إجابات مش متناسقة مع موضوعك الأساسي."
+    },
+    {
+      en: "What is 'Catastrophic Forgetting' in neural networks?",
+      ar: "ما هو 'النسيان الكارثي' (Catastrophic Forgetting) في الشبكات العصبية؟",
+      options: [
+        { en: "When a server hard drive fails and wipes out all weights", ar: "عندما يتعطل القرص الصلب للسيرفر ويقوم بمسح كافة الأوزان" },
+        { en: "When a model trained on a new task completely loses its ability to perform previously learned tasks", ar: "عندما يفقد النموذج المدرب على مهمة جديدة قدرته بالكامل على أداء المهام التي تعلمها وتدرب عليها سابقاً" },
+        { en: "A user forgetting their secure password to log in to the chatbot", ar: "نسيان المستخدم لكلمة المرور الآمنة للدخول إلى نظام المحادثة" },
+        { en: "When the prompt template is accidentally deleted by the developer", ar: "عندما يقوم المطور بحذف قالب البرومبت بالخطأ من الكود" }
+      ],
+      correct: 1,
+      explanation: "النسيان الكارثي هو مشكلة كبيرة؛ لما تيجي تعلم الـ AI لغة جديدة أو مهارة جديدة، تكتشف إنه مسح ونسي المهارة القديمة اللي كان شاطر فيها تماماً."
+    },
+    {
+      en: "What does the 'Top-p' (Nucleus) sampling parameter control?",
+      ar: "ماذا يتحكم فيه خيار العينات 'Top-p' (Nucleus Sampling)؟",
+      options: [
+        { en: "The maximum price of the cloud API requests", ar: "الحد الأقصى لسعر طلبات واجهة برمجة التطبيقات السحابية" },
+        { en: "The cumulative probability threshold for selecting the next word from the most likely options", ar: "الحد الاحتمالي التراكمي لاختيار الكلمة التالية من بين الكلمات الأكثر احتمالاً واستبعاد الكلمات النادرة" },
+        { en: "The physical placement of data on server hard drives", ar: "التوزيع الجغرافي الفيزيائي للبيانات على الأقراص الصلبة للسيرفر" },
+        { en: "The priority queue of users waiting in line to use the AI", ar: "طابور الأولوية للمستخدمين المنتظرين دورهم لاستخدام الـ AI" }
+      ],
+      correct: 1,
+      explanation: "الـ Top-p (أو Nucleus Sampling) بيخلي الـ AI يختار من وسط الكلمات الأكثر توقعاً اللي مجموع احتمالاتها مثلاً 90%، وبيمنعه تماماً من اختيار كلمات غريبة وملهاش علاقة بالموضوع."
+    },
+    {
+      en: "What is 'Reinforcement Learning' (RL)?",
+      ar: "ما هو 'التعلم بالتعزيز' (Reinforcement Learning - RL)؟",
+      options: [
+        { en: "Hiring more developers to write solid software tests", ar: "توظيف المزيد من المطورين لكتابة اختبارات برمجية قوية" },
+        { en: "An agent learning to make decisions by performing actions and receiving rewards or penalties", ar: "تعلم العميل الذكي اتخاذ القرارات عبر تجربة الأفعال والحصول على مكافآت أو عقوبات بناء على النتيجة" },
+        { en: "Manually updating the SQL database every hour", ar: "تحديث قاعدة بيانات SQL يدوياً كل ساعة" },
+        { en: "Backing up neural network weights to multiple cloud providers", ar: "نسخ أوزان الشبكة العصبية احتياطياً لدى عدة مزودي سحابيين" }
+      ],
+      correct: 1,
+      explanation: "التعلم بالتعزيز هو زي تدريب الحيوانات الأليفة؛ الـ AI بيجرب كذا طريقة، والمسار اللي بيوصله للهدف بياخد عليه 'مكافأة' (نقاط موجبة)، فبيتعلم يكرره."
+    },
+    {
+      en: "What does the term 'AI Alignment Problem' refer to?",
+      ar: "إلى ماذا يشير مصطلح 'مشكلة محاذاة الذكاء الاصطناعي' (AI Alignment Problem)؟",
+      options: [
+        { en: "Aligning text boxes across web browsers", ar: "تنسيق ومحاذاة الصناديق النصية عبر متصفحات الويب" },
+        { en: "The challenge of ensuring highly advanced AI systems act safely and in alignment with human values", ar: "التحدي الصعب لضمان أن أنظمة الذكاء الاصطناعي فائقة التطور ستتصرف بأمان وتتوافق تماماً مع القيم البشرية" },
+        { en: "Synchronizing GPU processor clocks during massive training", ar: "مزامنة توقيت ساعات معالجات الـ GPU أثناء التدريب الضخم" },
+        { en: "Finding the correct math equation to define database limits", ar: "إيجاد المعادلة الرياضية الصحيحة لتحديد سعة قواعد البيانات" }
+      ],
+      correct: 1,
+      explanation: "مشكلة المحاذاة هي الخوف الأكبر لعلماء التكنولوجيا؛ كيف نتحكم في ذكاء يفوق البشر بآلاف المرات ونضمن إنه هيفضل يساعدنا وميفكرش يدمرنا أو يستعبدنا."
+    },
+    {
+      en: "What is the primary function of an 'Encoder' in a Transformer architecture?",
+      ar: "ما هي الوظيفة الأساسية للـ 'Encoder' (المشفر) في معمارية الـ Transformer؟",
+      options: [
+        { en: "Encrypting the database passwords using SSL keys", ar: "تشفير كلمات مرور قاعدة البيانات باستخدام مفاتيح SSL" },
+        { en: "Processing the input sequence and building a rich mathematical representation of its context", ar: "معالجة المدخلات النصية وبناء تمثيل رياضي غني بالفهم والسياق لتلك المدخلات" },
+        { en: "Compressing images to save bandwidth", ar: "ضغط الصور لتوفير استهلاك باقة الإنترنت" },
+        { en: "Generating the final text response to the user", ar: "توليد النص النهائي للاستجابة الموجهة للمستخدم" }
+      ],
+      correct: 1,
+      explanation: "الـ Encoder دوره إنه يقرأ ويفهم المدخلات اللي إنت كتبتها؛ بيمسك الجملة ويحللها ويطلع منها خريطة رياضية بتعبر عن المعنى والسياق بدقة."
+    },
+    {
+      en: "What is the primary function of a 'Decoder' in a Transformer architecture?",
+      ar: "ما هي الوظيفة الأساسية للـ 'Decoder' (فك التشفير) في معمارية الـ Transformer؟",
+      options: [
+        { en: "Decrypting encrypted files on server hard drives", ar: "فك تشفير الملفات المشفرة على الأقراص الصلبة للسيرفر" },
+        { en: "Generating the output sequence token-by-token using context from the encoder and previous tokens", ar: "توليد النص النهائي والمخرجات توكن ورا توكن بالاستعانة بالسياق القادم من الـ Encoder والتوكنز السابقة" },
+        { en: "Formatting the HTML structure of the chat screen", ar: "تنسيق هيكل HTML الخاص بشاشة المحادثة" },
+        { en: "Sending analytical reports to the software team", ar: "إرسال التقارير التحليلية إلى فريق تطوير البرمجيات" }
+      ],
+      correct: 1,
+      explanation: "الـ Decoder هو المولد الفعلي؛ بياخد الفهم اللي عمله الـ Encoder، ويبدأ يكتبلك الإجابة كلمة ورا كلمة وتوكن ورا توكن بشكل متسلسل ومتناسق."
+    }
+  ],
+  js: [
+    {
+      en: "What is the difference between 'let' and 'var' in JavaScript?",
+      ar: "إيه الفرق بين let و var في الجافا سكريبت؟",
+      options: [
+        { en: "var is block-scoped, let is function-scoped", ar: "var نطاقها بلوك، let نطاقها فانكشن" },
+        { en: "let is block-scoped, var is function-scoped", ar: "let نطاقها بلوك (Block-scoped)، و var نطاقها فانكشن (Function-scoped)" },
+        { en: "There is no difference, both are identical", ar: "مفيش فرق، الاتنين واحد بالظبط" },
+        { en: "let is deprecated and should not be used", ar: "let اتلغت ومبقتش تتستخدم خلاص" }
+      ],
+      correct: 1,
+      explanation: "let بتعيش جوه البلوك {} اللي اتعرفت فيه بس، عكس var اللي بتطلع برا البلوك وممكن تسبب مشاكل منطقية في الكود."
+    },
+    {
+      en: "What is the output of 'typeof null' in JavaScript?",
+      ar: "إيه نتيجة typeof null في الجافا سكريبت؟",
+      options: [
+        { en: "'null'", ar: "'null'" },
+        { en: "'undefined'", ar: "'undefined'" },
+        { en: "'object'", ar: "'object'" },
+        { en: "'number'", ar: "'number'" }
+      ],
+      correct: 2,
+      explanation: "دي غلطة شهيرة ومقصودة في جافا سكريبت من زمان؛ typeof null بترجع 'object' لأسباب تاريخية ومتقدرش تغيرها عشان المواقع القديمة متبوظش."
+    },
+    {
+      en: "Which operator is used for strict equality, checking both value and type?",
+      ar: "إنهي معامل بيستخدم للمقارنة الصارمة (القيمة والنوع معاً)؟",
+      options: [
+        { en: "==", ar: "==" },
+        { en: "===", ar: "===" },
+        { en: "=", ar: "=" },
+        { en: "!=", ar: "!=" }
+      ],
+      correct: 1,
+      explanation: "الـ === بيقارن القيمة ونوع البيانات مع بعض (strict equality)، يعني 5 === '5' هتديك false لأن واحدة رقم والتانية نص."
+    },
+    {
+      en: "What is 'Hoisting' in JavaScript?",
+      ar: "إيه هو الـ Hoisting (الرفع) في الجافا سكريبت؟",
+      options: [
+        { en: "Uploading your code to a hosting server", ar: "رفع الكود بتاعك على سيرفر استضافة" },
+        { en: "Moving variable and function declarations to the top of their scope during compilation", ar: "رفع تعريفات المتغيرات والدوال تلقائياً لأعلى السكوب بتاعها أثناء مرحلة الترجمة وقبل التشغيل" },
+        { en: "Converting a string into a number type", ar: "تحويل النص لـ number type" },
+        { en: "Optimizing the code speed dynamically", ar: "تسريع تشغيل الكود ديناميكياً" }
+      ],
+      correct: 1,
+      explanation: "الـ Hoisting بيرفع تعريف الـ functions والـ variables اللي بـ var لفوق خالص قبل التشغيل، عشان كده تقدر تنادي الفانكشن قبل ما تكتبها في السطور!"
+    },
+    {
+      en: "What is a 'Closure' in JavaScript?",
+      ar: "إيه هو الـ Closure في الجافا سكريبت؟",
+      options: [
+        { en: "Closing a browser tab using code", ar: "قفل تاب المتصفح باستخدام الكود" },
+        { en: "A function that has access to its outer function's scope even after the outer function has returned", ar: "دالة بتقدر تفتكر وتوصل لمتغيرات الدالة الخارجية اللي احتوتها، حتى بعد ما الدالة الخارجية دي تخلص وتتنفذ" },
+        { en: "A method to compress JS files", ar: "طريقة لضغط ملفات الجافا سكريبت" },
+        { en: "A security feature that blocks external scripts", ar: "ميزة أمنية بتمنع السكريبتات الخارجية من العمل" }
+      ],
+      correct: 1,
+      explanation: "الـ Closure بيخلي الفانكشن الداخلية 'تفتكر' البيئة والـ variables اللي اتولدت فيها وتحتفظ بيهم في الذاكرة."
+    },
+    {
+      en: "What is the Event Loop in JavaScript?",
+      ar: "ما هو الـ Event Loop في جافا سكريبت؟",
+      options: [
+        { en: "An infinite for loop", ar: "حلقة تكرارية غير منتهية" },
+        { en: "A mechanism that handles asynchronous callbacks by pushing them to the call stack when it's empty", ar: "آلية بتدير العمليات غير المتزامنة وبتبعت الـ callbacks للـ Call Stack لما يفضى عشان تتنفذ" },
+        { en: "A system tool to measure network latency", ar: "أداة لقياس سرعة واستجابة الشبكة" },
+        { en: "A structure to repeat CSS animations", ar: "هيكل لتكرار حركات الأنيميشن في CSS" }
+      ],
+      correct: 1,
+      explanation: "الـ Event Loop هو المايسترو اللي بيخلي جافا سكريبت (أحادية المسار Single-threaded) تعمل مهام غير متزامنة (زي جلب بيانات من الـ API) من غير ما تهنج الشاشة."
+    },
+    {
+      en: "What is the difference between 'undefined' and 'null'?",
+      ar: "ما الفرق بين undefined و null؟",
+      options: [
+        { en: "undefined means a variable has been declared but not assigned; null is an assigned representation of no value", ar: "undefined تعني متغير تم تعريفه لكن لم يتم إسناد قيمة له؛ null هي قيمة مسندة تعبر عن غياب القيمة عمداً" },
+        { en: "null is block-scoped; undefined is global", ar: "null نطاقها بلوك؛ undefined نطاقها عام" },
+        { en: "There is no functional difference", ar: "لا يوجد أي فرق وظيفي بينهما" },
+        { en: "undefined is for numbers; null is for objects", ar: "undefined للأرقام؛ null للكائنات" }
+      ],
+      correct: 0,
+      explanation: "الـ undefined معناه جافا سكريبت متعرفش إيه ده لسه، أما الـ null معناه المطور قال بنفسه وبقصد: 'المتغير ده فاضي حالياً'."
+    },
+    {
+      en: "How does 'this' keyword behave inside an Arrow Function?",
+      ar: "كيف يتصرف الكلمة المفتاحية 'this' داخل الدالة السهمية (Arrow Function)؟",
+      options: [
+        { en: "It refers to the element that triggered the event", ar: "تشير إلى العنصر الذي قام بتفعيل الحدث" },
+        { en: "It is lexically bound, inheriting 'this' from the enclosing scope", ar: "ترتبط معجمياً (lexically)، حيث ترث قيمة 'this' من النطاق الخارجي الذي يحتويها" },
+        { en: "It is always undefined", ar: "تكون قيمتها دائمًا غير معرفة (undefined)" },
+        { en: "It refers to the global window object always", ar: "تشير دائمًا إلى الكائن العام window" }
+      ],
+      correct: 1,
+      explanation: "الـ Arrow Functions معندهاش 'this' خاصة بيها؛ بتسرق وتورث قيمة 'this' من المكان المحيط بيها (lexical scoping)."
+    },
+    {
+      en: "What does Array.prototype.map() do?",
+      ar: "ماذا تفعل دالة map() على المصفوفات؟",
+      options: [
+        { en: "Modifies the original array in place", ar: "تعدل على المصفوفة الأصلية في مكانها" },
+        { en: "Creates a new array with the results of calling a function on every element in the array", ar: "تنشئ مصفوفة جديدة تماماً تحتوي على نتائج تشغيل دالة على كل عنصر من عناصر المصفوفة الأصلية" },
+        { en: "Filters out elements that do not match a condition", ar: "تقوم بتصفية واستبعاد العناصر التي لا تطابق الشرط" },
+        { en: "Sums up all values in the array", ar: "تقوم بجمع كافة قيم عناصر المصفوفة" }
+      ],
+      correct: 1,
+      explanation: "الـ map() بتمر على كل عناصر المصفوفة، بتعمل عليهم تعديل معين، وترجعلنا مصفوفة جديدة بنفس الطول من غير ما تلمس المصفوفة الأصلية."
+    },
+    {
+      en: "What does Array.prototype.reduce() do?",
+      ar: "ماذا تفعل دالة reduce() على المصفوفات؟",
+      options: [
+        { en: "Reduces the font size of array values on screen", ar: "تقلل حجم خط قيم عناصر المصفوفة على الشاشة" },
+        { en: "Executes a reducer function on each element, resulting in a single output value", ar: "تطبق دالة على كل عناصر المصفوفة لتختصرهم وتجمعهم في قيمة واحدة نهائية (رقم، كائن، مصفوفة)" },
+        { en: "Deletes half of the elements to save space", ar: "تحذف نصف عناصر المصفوفة لتوفير مساحة الذاكرة" },
+        { en: "Sorts the array in descending order", ar: "ترتب المصفوفة ترتيباً تنازلياً" }
+      ],
+      correct: 1,
+      explanation: "دالة reduce() بتاخد مصفوفة وتطلع منها قيمة واحدة؛ زي لما تحب تحسب مجموع أسعار المنتجات في عربة التسوق."
+    },
+    {
+      en: "What does Array.prototype.filter() do?",
+      ar: "ماذا تفعل دالة filter() على المصفوفات؟",
+      options: [
+        { en: "Creates a new array with all elements that pass the test implemented by the provided function", ar: "تنشئ مصفوفة جديدة تحتوي فقط على العناصر التي حققت الشرط الموجود في الدالة الممررة" },
+        { en: "Deletes the elements that are not numbers", ar: "تحذف العناصر التي لا تصنف كأرقام" },
+        { en: "Shuffles the elements randomly", ar: "تقوم بخلط وترتيب العناصر بشكل عشوائي" },
+        { en: "Converts all text elements to uppercase", ar: "تحول كافة العناصر النصية إلى حروف كبيرة" }
+      ],
+      correct: 0,
+      explanation: "الـ filter() بتعدي على المصفوفة وتصفّيها؛ بتاخد بس العناصر اللي بتوافق على الشرط بتاعك وترجعهم في مصفوفة جديدة."
+    },
+    {
+      en: "How can you deeply clone an object in vanilla JavaScript?",
+      ar: "كيف يمكنك عمل نسخة عميقة (Deep Clone) لكائن في جافا سكريبت النظيفة؟",
+      options: [
+        { en: "Object.assign({}, obj)", ar: "Object.assign({}, obj)" },
+        { en: "{ ...obj }", ar: "استخدام الـ Spread Operator: { ...obj }" },
+        { en: "structuredClone(obj)", ar: "استخدام الدالة الحديثة: structuredClone(obj)" },
+        { en: "obj.clone()", ar: "استدعاء الميثود obj.clone()" }
+      ],
+      correct: 2,
+      explanation: "الـ Spread Operator و Object.assign بيعملوا نسخ سطحي (Shallow Copy) بس، بينما structuredClone() هي الميثود الرسمية الحديثة لعمل نسخ عميق كامل لكل مستويات الكائن."
+    },
+    {
+      en: "What is a Promise in JavaScript?",
+      ar: "ما هو الـ Promise (الوعد) في جافا سكريبت؟",
+      options: [
+        { en: "A contract to write clean code", ar: "عقد يلتزم فيه المبرمج بكتابة كود نظيف" },
+        { en: "An object representing the eventual completion or failure of an asynchronous operation", ar: "كائن يمثل النجاح المستقبلي أو الفشل لعملية غير متزامنة وقيمتها المتاحة لاحقاً" },
+        { en: "An alternative name for a standard variable", ar: "اسم بديل للمتغير العادي" },
+        { en: "A function that runs only on server side", ar: "دالة لا تعمل إلا على جانب السيرفر فقط" }
+      ],
+      correct: 1,
+      explanation: "الـ Promise هو وعد بأن بيانات معينة هتوصل في المستقبل؛ يا إما تنجح العملية (Resolve) أو تفشل (Reject)."
+    },
+    {
+      en: "What are 'async' and 'await' in JavaScript?",
+      ar: "ما هما 'async' و 'await' في جافا سكريبت؟",
+      options: [
+        { en: "Syntactic sugar built on top of Promises to write asynchronous code like synchronous", ar: "تسهيل كتابي (Syntactic sugar) مبني فوق الـ Promises لكتابة كود غير متزامن كأنه متزامن خطوة بخطوة" },
+        { en: "New loop statements replacing for and while", ar: "جمل تكرارية جديدة بديلة لـ for و while" },
+        { en: "CSS animation properties", ar: "خصائص حركية تابعة لـ CSS" },
+        { en: "Commands to stop the browser from loading", ar: "أوامر لإيقاف المتصفح عن تحميل الصفحة" }
+      ],
+      correct: 0,
+      explanation: "الـ async/await بيخلو الكود غير المتزامن شكله مريح للعين ومقروء كأنه كود عادي بيتنفذ سطر ورا سطر من غير كثرة استخدام `.then()`."
+    },
+    {
+      en: "What is 'Event Bubbling' in the DOM?",
+      ar: "ما هو 'فقاعة الحدث' (Event Bubbling) في الـ DOM؟",
+      options: [
+        { en: "A memory leak caused by too many event listeners", ar: "تسريب في الذاكرة يحدث بسبب كثرة مستمعي الأحداث" },
+        { en: "The process where an event triggers on the deepest target element and then bubbles up to its parents in the DOM tree", ar: "العملية التي يبدأ فيها الحدث من العنصر الداخلي المستهدف ثم يصعد (يفقع) لأعلى متتالياً عبر العناصر الأبوية" },
+        { en: "A visual effect of bubbles on the screen", ar: "تأثير بصري يظهر فقاعات على الشاشة" },
+        { en: "When an event is cancelled automatically", ar: "عندما يتم إلغاء الحدث تلقائياً بواسطة المتصفح" }
+      ],
+      correct: 1,
+      explanation: "الـ Bubbling يعني لما تضغط على زرار جوه div، كليك الحدث بيتنفذ على الزرار الأول، بعدين على الـ div، بعدين على الـ body صعوداً لأعلى."
+    },
+    {
+      en: "What is 'Event Delegation'?",
+      ar: "ما هو 'تفويض الأحداث' (Event Delegation)؟",
+      options: [
+        { en: "Delegating code writing to another developer", ar: "تفويض كتابة الكود لمطور آخر" },
+        { en: "Attaching a single event listener to a parent element to manage events for all its current and future children", ar: "وضع مستمع حدث واحد على عنصر أب لإدارة وتلقي الأحداث لكل العناصر الأبناء الحالية والمستقبلية" },
+        { en: "Passing event arguments to another function", ar: "تمرير متغيرات الحدث لدالة أخرى" },
+        { en: "A database syncing process", ar: "عملية مزامنة قواعد البيانات" }
+      ],
+      correct: 1,
+      explanation: "بدل ما تحط Event Listener على 100 زرار وتتقل الصفحة، بتحط واحد بس على الـ الـ Parent الكبير وهو بيفهم مين في ولاده اللي اتضغط عليه."
+    },
+    {
+      en: "What is the difference between localStorage and sessionStorage?",
+      ar: "ما الفرق بين localStorage و sessionStorage؟",
+      options: [
+        { en: "localStorage persists indefinitely; sessionStorage data is cleared when the tab or session ends", ar: "بيانات localStorage تظل محفوظة للأبد؛ بينما بيانات sessionStorage تُمسح بمجرد إغلاق التاب أو الجلسة" },
+        { en: "localStorage is stored on the server; sessionStorage is local", ar: "localStorage تُخزن على السيرفر؛ sessionStorage تُخزن محلياً" },
+        { en: "localStorage can only store numbers; sessionStorage stores strings", ar: "localStorage تحفظ الأرقام فقط؛ sessionStorage تحفظ النصوص" },
+        { en: "sessionStorage is much faster than localStorage", ar: "sessionStorage أسرع بكثير من localStorage" }
+      ],
+      correct: 0,
+      explanation: "الـ localStorage بتفضل عايشة في المتصفح حتى لو قفلت الكمبيوتر وفتحته، أما الـ sessionStorage بتموت وتموت بياناتها بمجرد ما تقفل الـ Tab."
+    },
+    {
+      en: "What is 'Callback Hell'?",
+      ar: "ما هو 'جحيم الأكواد المرتدة' (Callback Hell)؟",
+      options: [
+        { en: "An error that causes an infinite recursive loop", ar: "خطأ برمجى يسبب حلقة تكرارية لا نهائية" },
+        { en: "Heavily nested callbacks making the code unreadable and hard to maintain", ar: "تداخل واصطفاف مستويات كثيرة من دوال الـ Callbacks داخل بعضها مما يجعل الكود غير مقروء وصعب الصيانة" },
+        { en: "A server crash due to too many API requests", ar: "انهيار السيرفر بسبب كثرة طلبات الـ API" },
+        { en: "Writing a callback without a return statement", ar: "كتابة دالة Callback بدون جملة إرجاع" }
+      ],
+      correct: 1,
+      explanation: "Callback Hell هو لما تلاقي الكود بتاعك زاحف لليمين واخد شكل هرم (بسبب كثرة الدوال المتداخلة)، وحله هو استخدام Promises أو Async/Await."
+    },
+    {
+      en: "What is the purpose of 'use strict' in JavaScript?",
+      ar: "ما فائدة كتابة 'use strict' في أعلى كود جافا سكريبت؟",
+      options: [
+        { en: "Enables strict security firewall on the client browser", ar: "تفعيل جدار حماية أمني صارم على متصفح العميل" },
+        { en: "Enforces stricter parsing and error handling, preventing silent mistakes like creating global variables accidentally", ar: "تطبيق قواعد صارمة في معالجة الأخطاء، ومنع الأخطاء الصامتة (مثل تعريف متغير عام بدون قصد)" },
+        { en: "Speeds up code execution by 50%", ar: "تسريع تنفيذ الكود بنسبة 50%" },
+        { en: "Converts Javascript into TypeScript syntax automatically", ar: "تحويل كود جافا سكريبت إلى تايب سكريبت تلقائياً" }
+      ],
+      correct: 1,
+      explanation: "الـ 'use strict' بتشغل وضع الانضباط؛ بتمنعك من ارتكاب أخطاء ساذجة كانت جافا سكريبت بتعديها زمان وبتخليها تطلع Error صريح عشان تصلحه."
+    },
+    {
+      en: "What is 'Type Coercion' in JavaScript?",
+      ar: "ما هو 'الإكراه على النوع' (Type Coercion) في جافا سكريبت؟",
+      options: [
+        { en: "Strictly forcing the developer to use types", ar: "إجبار المطور بشكل صارم على كتابة أنواع البيانات" },
+        { en: "The automatic or implicit conversion of values from one data type to another", ar: "التحويل التلقائي أو الضمني للقيم من نوع بيانات إلى نوع آخر أثناء العمليات (مثل جمع رقم مع نص)" },
+        { en: "Encrypting variables before saving to DB", ar: "تشفير المتغيرات قبل حفظها في قاعدة البيانات" },
+        { en: "A compression tool for Javascript arrays", ar: "أداة لضغط مصفوفات جافا سكريبت" }
+      ],
+      correct: 1,
+      explanation: "Coercion هي لما تجمع 5 مع '5' نص، فتلاقي النتيجة بقت '55' لأن جافا سكريبت حولت الرقم لنص تلقائياً عشان يمشوا مع بعض."
+    },
+    {
+      en: "What does Object.freeze() do?",
+      ar: "ماذا تفعل دالة Object.freeze()؟",
+      options: [
+        { en: "Freezes the browser window visual rendering", ar: "تجميد العرض البصري لنافذة المتصفح" },
+        { en: "Prevents any modifications to an object's properties, making it completely immutable", ar: "تمنع إجراء أي تعديلات على خصائص الكائن، مما يجعله غير قابل للتغيير تماماً (لا تعديل ولا إضافة ولا حذف)" },
+        { en: "Saves the object state to sessionStorage", ar: "تحفظ حالة الكائن الحالية في sessionStorage" },
+        { en: "Converts the object to an array structure", ar: "تحول الكائن إلى مصفوفة رقمية" }
+      ],
+      correct: 1,
+      explanation: "Object.freeze() بتعمل 'تجميد' للكائن؛ محدش يقدر يضيف خاصية جديدة ولا يعدل خاصية موجودة ولا يمسح أي حاجة منه."
+    },
+    {
+      en: "What does Object.seal() do?",
+      ar: "ماذا تفعل دالة Object.seal()؟",
+      options: [
+        { en: "Allows editing existing properties, but prevents adding new properties or deleting existing ones", ar: "تسمح بتعديل القيم الحالية للخصائص، لكنها تمنع إضافة خصائص جديدة أو حذف الخصائص الموجودة" },
+        { en: "Deletes all properties of the object", ar: "تحذف كافة خصائص الكائن تماماً" },
+        { en: "Converts the object into a JSON string", ar: "تحول الكائن بالكامل إلى نص بصيغة JSON" },
+        { en: "Encrypts the object's keys", ar: "تشفير مفاتيح الكائن لمنع قراءتها" }
+      ],
+      correct: 0,
+      explanation: "Object.seal() بتعمل 'ختم' للكائن؛ تقدر تعدل في قيم الخصائص الموجودة عادي، بس ممنوع تضيف خصائص جديدة أو تحذف القديمة."
+    },
+    {
+      en: "How do you handle errors in an asynchronous function using async/await?",
+      ar: "كيف تتعامل مع الأخطاء وتصطادها في دالة غير متزامنة تستخدم async/await؟",
+      options: [
+        { en: "Using a try...catch block", ar: "باستخدام بلوك try...catch" },
+        { en: "Using the error: true parameter", ar: "بإضافة متغير error: true" },
+        { en: "Using the window.onerror event only", ar: "باستخدام حدث window.onerror فقط" },
+        { en: "Asynchronous functions cannot throw errors", ar: "الدوال غير المتزامنة لا يمكن أن تسبب أخطاء" }
+      ],
+      correct: 0,
+      explanation: "مع الـ async/await، بنستخدم بلوك الـ try {} catch(err) {} العادي جداً والجميل عشان نصطاد أي خطأ يحصل جوه العمليات غير المتزامنة."
+    },
+    {
+      en: "What is 'Debouncing' in performance optimization?",
+      ar: "ما هو الـ 'Debouncing' في تحسين أداء الأكواد؟",
+      options: [
+        { en: "Removing buggy code lines automatically", ar: "مسح سطور الأكواد المعطوبة تلقائياً" },
+        { en: "A technique to limit the rate of execution of a function, ensuring it only runs after a certain delay of inactivity", ar: "تقنية لتقليل معدل تشغيل دالة معينة، تضمن عدم تشغيلها إلا بعد مرور فترة صمت وتوقف عن الإدخال" },
+        { en: "Compressing images dynamically on input", ar: "ضغط الصور ديناميكياً عند الرفع" },
+        { en: "A network caching strategy", ar: "استراتيجية لتخزين البيانات الشبكية مؤقتاً" }
+      ],
+      correct: 1,
+      explanation: "الـ Debouncing بنستخدمه مثلاً في شريط البحث؛ بدل ما الكود يبحث في السيرفر مع كل حرف بيكتبه المستخدم، بنستنى لما يوقف كتابة لمدة نص ثانية بعدين نبحث."
+    },
+    {
+      en: "What is 'Throttling' in JavaScript performance?",
+      ar: "ما هو الـ 'Throttling' في جافا سكريبت؟",
+      options: [
+        { en: "Enforcing a maximum rate of execution for a function, ensuring it runs at most once in a specified time interval", ar: "تحديد حد أقصى لمعدل تشغيل دالة، يضمن تنفيذها مرة واحدة بحد أقصى خلال فترة زمنية محددة (مثل أثناء عمل Scroll)" },
+        { en: "Cancelling all pending fetch operations", ar: "إلغاء كافة عمليات جلب البيانات المعلقة" },
+        { en: "Deleting old keys from localStorage", ar: "حذف المفاتيح القديمة من localStorage" },
+        { en: "Formatting code style on every save", ar: "تنسيق شكل الكود مع كل عملية حفظ" }
+      ],
+      correct: 0,
+      explanation: "الـ Throttling بيضمن إن دالة معينة متشتغلش أكتر من مرة كل (مثلاً) 200 مللي ثانية، وده مفيد جداً مع أحداث حركة الصفحة (Scroll) أو تحريك الماوس."
+    },
+    {
+      en: "What is the purpose of Function.prototype.bind()?",
+      ar: "ما الفائدة من استخدام ميثود bind()؟",
+      options: [
+        { en: "Creates a new function that, when called, has its 'this' keyword set to the provided value", ar: "تنشئ دالة جديدة تماماً، وعند استدعائها تكون قيمة الكلمة المفتاحية 'this' بداخلها مربوطة بالقيمة الممررة" },
+        { en: "Executes the function immediately", ar: "تقوم بتنفيذ وتشغيل الدالة فوراً" },
+        { en: "Deletes the function from memory", ar: "تحذف الدالة من الذاكرة تماماً" },
+        { en: "Converts the function to string representation", ar: "تحول الدالة إلى نص مكتوب" }
+      ],
+      correct: 0,
+      explanation: "ميثود bind() بتديك نسخة جديدة من الفانكشن بس مربوطة بـ 'this' معينة إنت اخترتها، عشان لما تشتغل في المستقبل تفتكر الـ 'this' دي علطول."
+    },
+    {
+      en: "What is the difference between call() and apply()?",
+      ar: "ما الفرق بين call() و apply()؟",
+      options: [
+        { en: "call() accepts arguments individually; apply() accepts them as an array", ar: "ميثود call() تستقبل المتغيرات بشكل فردي مفصول بفاصلة؛ بينما apply() تستقبلهم داخل مصفوفة (Array)" },
+        { en: "call() executes asynchronously; apply() executes synchronously", ar: "call() تعمل بشكل غير متزامن؛ بينما apply() تعمل بشكل متزامن" },
+        { en: "call() is only for object methods; apply() is global", ar: "call() لميثود الكائنات فقط؛ apply() عامة" },
+        { en: "There is no difference between them", ar: "لا يوجد أي فرق بينهما" }
+      ],
+      correct: 0,
+      explanation: "الاتنين بيشغلوا الفانكشن فوراً بـ 'this' مخصصة، بس call بتمررلها المعاملات مفردة (a, b, c)، أما apply بتمررهملك مجمعين جوه مصفوفة [a, b, c]."
+    },
+    {
+      en: "What is 'Prototypal Inheritance'?",
+      ar: "ما هو 'الميراث عبر النموذج البدئي' (Prototypal Inheritance)؟",
+      options: [
+        { en: "Inheriting styles from CSS prototype frameworks", ar: "وراثة التنسيقات من إطارات عمل CSS التجريبية" },
+        { en: "The mechanism where JavaScript objects inherit features and properties from other objects via prototype chain", ar: "الآلية التي ترث بها الكائنات في جافا سكريبت الخصائص والأساليب من كائنات أخرى عبر سلسلة النماذج البدئية (Prototypes)" },
+        { en: "A database design schema tool", ar: "أداة لتصميم مخططات قواعد البيانات العلاقاتية" },
+        { en: "Copying variable values between scopes", ar: "نسخ قيم المتغيرات بين النطاقات المختلفة" }
+      ],
+      correct: 1,
+      explanation: "في جافا سكريبت، كل كائن عنده كائن مخفي اسمه prototype بيرث منه الخصائص والدوال؛ ودي الطريقة اللي بتشتغل بيها الوراثة تحت الغطاء."
+    },
+    {
+      en: "What does a Generator function return when called?",
+      ar: "ماذا ترجع دالة المولد (Generator Function) عند استدعائها؟",
+      options: [
+        { en: "A promise that resolves to an array", ar: "وعد (Promise) يتم حله بمصفوفة" },
+        { en: "A Generator object (Iterator) with a next() method to yield values sequentially", ar: "كائن مولد (Iterator) يحتوي على ميثود next() لاستخراج القيم بالتتابع سطر ورا سطر" },
+        { en: "The final value in the return statement immediately", ar: "القيمة النهائية في جملة الـ return فوراً وبشكل مباشر" },
+        { en: "A security warning log", ar: "سجل تحذير أمني في الكونسول" }
+      ],
+      correct: 1,
+      explanation: "دالة المولد (التي تحتوي على *) بترجع Iterator؛ كل ما تنادي عليه بـ `next()` بينفذ الكود لغاية ما يقابل كلمة `yield` ويقف مستني النداء الجاي."
+    },
+    {
+      en: "What is the difference between a Microtask and a Macrotask in Event Loop?",
+      ar: "ما الفرق بين الميكرو-مهمة (Microtask) والماكرو-مهمة (Macrotask / Task)؟",
+      options: [
+        { en: "Microtasks are small functions; Macrotasks are classes", ar: "الميكرو هي دوال صغيرة؛ الماكرو هي كلاسات برمجية ضخمة" },
+        { en: "Microtask queue (Promises) has higher priority and is completely cleared before the next Macrotask (setTimeout) runs", ar: "طابور الـ Microtasks (مثل Promises) له أولوية أعلى ويتم تنفيذه وتفريغه بالكامل قبل البدء في الماكرو القادم (مثل setTimeout)" },
+        { en: "Macrotasks only run on backend servers", ar: "الماكرو لا تعمل إلا على السيرفرات الخلفية" },
+        { en: "Microtasks are obsolete and no longer used", ar: "الميكرو لغت من اللغة ومبقتش تستخدم خلاص" }
+      ],
+      correct: 1,
+      explanation: "الـ Promises والـ mutation observers بيروحوا لطابور الـ Microtasks اللي ليه هيبة وأولوية عالية وبيتنفذ فوراً قبل طابور الـ setTimeout والـ setInterval."
+    },
+    {
+      en: "What is the 'Temporal Dead Zone' (TDZ) in JavaScript?",
+      ar: "ما هي 'منطقة الموت المؤقتة' (Temporal Dead Zone) في جافا سكريبت؟",
+      options: [
+        { en: "The time the screen freezes during heavy computations", ar: "الوقت الذي تتجمد فيه الشاشة أثناء العمليات المعقدة" },
+        { en: "The period between variable binding and declaration where accessing let/const variables throws a ReferenceError", ar: "الفترة الزمنية من بداية النطاق وحتى السطر الذي يتم فيه تعريف المتغير بـ let أو const، حيث يسبب محاولة قراءته خطأً" },
+        { en: "A region in server storage for deleted files", ar: "منطقة في خوادم سحابية للملفات المحذوفة" },
+        { en: "The status of a failed internet connection session", ar: "حالة جلسة الاتصال بالإنترنت الفاشلة" }
+      ],
+      correct: 1,
+      explanation: "الـ TDZ هي الفترة اللي المتغير let أو const موجود فيها في الذاكرة بس لسه الكود موصلش لسطر تعريفه؛ لو حاولت تقراه هيجيلك ReferenceError علطول."
+    },
+    {
+      en: "What does Array.prototype.some() return?",
+      ar: "ماذا ترجع ميثود some() على المصفوفات؟",
+      options: [
+        { en: "A boolean indicating if at least one element in the array passes the condition", ar: "قيمة منطقية (true/false) تعبر عما إذا كان هناك عنصر واحد على الأقل في المصفوفة يطابق الشرط" },
+        { en: "The first element that matches the query condition", ar: "أول عنصر يطابق الشرط الممرر" },
+        { en: "An array of elements that match the condition", ar: "مصفوفة تحتوي على كل العناصر المطابقة" },
+        { en: "The index number of the matching element", ar: "الرقم التعريفي (Index) للعنصر المطابق" }
+      ],
+      correct: 0,
+      explanation: "ميثود some() مريحة جداً؛ بتسألها: 'هل في أي عنصر في المصفوفة بيطابق الشرط ده؟' وبمجرد ما تلاقي واحد بس بتحبه، بترجع true."
+    },
+    {
+      en: "What does Array.prototype.every() return?",
+      ar: "ماذا ترجع ميثود every() على المصفوفات؟",
+      options: [
+        { en: "A boolean indicating if all elements in the array pass the condition", ar: "قيمة منطقية (true/false) تعبر عما إذا كانت كافة عناصر المصفوفة بلا استثناء تطابق الشرط" },
+        { en: "The sum total of the array numbers", ar: "المجموع الكلي لقيم عناصر المصفوفة" },
+        { en: "The average value of the array elements", ar: "القيمة المتوسطة لعناصر المصفوفة" },
+        { en: "A new array containing all elements unchanged", ar: "مصفوفة جديدة تحتوي على كل العناصر دون تغيير" }
+      ],
+      correct: 0,
+      explanation: "ميثود every() صارمة جداً؛ بتسألها: 'هل كل العناصر بتطابق الشرط ده؟' لازم الكل بلا استثناء يوافق عشان ترجعلك true."
+    },
+    {
+      en: "What is an IIFE (Immediately Invoked Function Expression)?",
+      ar: "ما هو الـ IIFE؟",
+      options: [
+        { en: "An interface designed for web game systems", ar: "واجهة مصممة لأنظمة ألعاب الويب" },
+        { en: "A function that runs as soon as it is defined, preventing global scope pollution", ar: "دالة جافا سكريبت يتم تعريفها وتشغيلها فوراً في نفس اللحظة، وتُستخدم لحماية المتغيرات من تلويث النطاق العام" },
+        { en: "An error handling tool in Node.js", ar: "أداة لمعالجة أخطاء النظام في بيئة Node.js" },
+        { en: "A design framework for modern forms", ar: "إطار عمل مخصص لتصميم النماذج الحديثة" }
+      ],
+      correct: 1,
+      explanation: "الـ IIFE هي دالة بتكتبها بين قوسين وتديها () في الآخر عشان تشتغل فوراً، وبكده بتخلق نطاق خاص بيك ومبتوسخش الملف العام بمتغيراتك."
+    },
+    {
+      en: "How can you accurately check if a variable is an Array in JavaScript?",
+      ar: "كيف يمكنك التحقق بدقة من أن متغير ما هو مصفوفة (Array)؟",
+      options: [
+        { en: "typeof obj === 'array'", ar: "typeof obj === 'array'" },
+        { en: "obj instanceof Object", ar: "obj instanceof Object" },
+        { en: "Array.isArray(obj)", ar: "استخدام الدالة المخصصة: Array.isArray(obj)" },
+        { en: "obj.type === 'array'", ar: "obj.type === 'array'" }
+      ],
+      correct: 2,
+      explanation: "لأن typeof المصفوفة بترجع 'object'، الطريقة الوحيدة الصحيحة والرسمية للتحقق هي استخدام الميثود الثابتة Array.isArray(obj)."
+    },
+    {
+      en: "What is the primary usage of the spread operator (...) with objects?",
+      ar: "ما الاستخدام الأساسي لمعامل النشر (...) مع الكائنات؟",
+      options: [
+        { en: "To encrypt the object keys", ar: "لتشفير مفاتيح الكائن لمنع قراءتها" },
+        { en: "To shallow copy properties from one object into another, or merge objects", ar: "لنسخ الخصائص نسخاً سطحياً من كائن لآخر، أو دمج عدة كائنات معاً بسهولة" },
+        { en: "To split the object properties across multiple files", ar: "لتقسيم خصائص الكائن على عدة ملفات خارجية" },
+        { en: "To delete the object from the browser memory", ar: "لحذف الكائن نهائياً من ذاكرة المتصفح" }
+      ],
+      correct: 1,
+      explanation: "الـ Spread Operator (...) بيفرش خصائص الكائن القديم جوه كائن جديد؛ مفيد جداً في عمل نسخ سريع أو دمج بيانات مستخدمين."
+    },
+    {
+      en: "What is the purpose of the rest parameter (...) in function parameters?",
+      ar: "ما الغرض من معامل الباقي (...) في معاملات الدوال؟",
+      options: [
+        { en: "To store any unhandled compilation errors", ar: "لحفظ أي أخطاء برمجية غير معالجة" },
+        { en: "To represent an indefinite number of arguments as an array", ar: "تجميع عدد غير محدود من المعاملات الممررة للدالة ووضعهم داخل مصفوفة واحدة مرتبة" },
+        { en: "To clear the function's memory after running", ar: "لتنظيف ذاكرة الدالة بعد انتهائها من العمل" },
+        { en: "To pause function execution for a period", ar: "لإيقاف تشغيل الدالة مؤقتاً لفترة محددة" }
+      ],
+      correct: 1,
+      explanation: "الـ Rest parameter بيلم كل البواقي؛ لو دالة بتاخد معاملات كتيرة، الـ `...args` بيجمعهملك كلهم في مصفوفة وحدة تتعامل معاها ببساطة."
+    },
+    {
+      en: "What is Destructuring Assignment in ES6?",
+      ar: "ما هو 'تفكيك الكائنات والمصفوفات' (Destructuring Assignment)؟",
+      options: [
+        { en: "Deleting object properties to save browser RAM", ar: "حذف خصائص الكائن لتوفير ذاكرة الوصول العشوائي" },
+        { en: "An expression that unpacks values from arrays or properties from objects into distinct variables", ar: "طريقة كتابة ذكية لاستخراج القيم من المصفوفات أو الخصائص من الكائنات وحفظها في متغيرات منفصلة مباشرة" },
+        { en: "Splitting a JS script into smaller file modules", ar: "تقسيم سكريبت جافا سكريبت إلى ملفات أصغر" },
+        { en: "An encryption algorithm for network payload", ar: "خوارزمية تشفير لحزم البيانات المرسلة عبر الشبكة" }
+      ],
+      correct: 1,
+      explanation: "الـ Destructuring بيسمحلك تكتب سطر واحد زي `const { name, age } = user;` بدل ما تكتب سطرين عشان تاخد الاسم والسن من الكائن."
+    },
+    {
+      en: "What is 'NaN' in JavaScript and how should you test for it?",
+      ar: "ما هو 'NaN' في جافا سكريبت وكيف يجب اختباره والتحقق منه؟",
+      options: [
+        { en: "NaN stands for 'Not a Number'; test with Number.isNaN(value)", ar: "NaN تعني 'ليس رقماً'؛ ونختبر وجودها بدقة باستخدام الدالة Number.isNaN(value)" },
+        { en: "NaN is a string type; test with value === 'NaN'", ar: "NaN هي نوع نصي؛ ونختبرها بـ value === 'NaN'" },
+        { en: "NaN is a network code; test with isConnected()", ar: "NaN هي كود شبكة؛ ونختبرها بـ isConnected()" },
+        { en: "Test with value === NaN", ar: "نختبرها بالمقارنة المباشرة value === NaN" }
+      ],
+      correct: 0,
+      explanation: "الـ NaN عجيبة جداً؛ هي القيمة الوحيدة في جافا سكريبت اللي مش بتساوي نفسها! (NaN === NaN بترجع false)، وعشان كده بنتحقق منها بـ Number.isNaN()."
+    },
+    {
+      en: "What is the key advantage of a 'Set' object over an Array?",
+      ar: "ما الميزة الأساسية لكائن الـ Set مقارنة بالمصفوفة العادية؟",
+      options: [
+        { en: "Set can only contain textual and string data", ar: "الـ Set لا يمكن أن تحتوي إلا على نصوص فقط" },
+        { en: "Set automatically guarantees that all stored values are unique (no duplicates allowed)", ar: "الـ Set تضمن وتكفل تلقائياً أن كافة القيم المخزنة داخلها فريدة ولا تسمح بالتكرار أبداً" },
+        { en: "Set is stored on the cloud automatically", ar: "الـ Set يتم حفظها على السحاب تلقائياً" },
+        { en: "Set can only be modified inside a for loop", ar: "الـ Set لا يمكن التعديل عليها إلا داخل حلقة تكرارية" }
+      ],
+      correct: 1,
+      explanation: "الـ Set ممتازة لتنظيف البيانات؛ لو اديتها مصفوفة فيها أرقام مكررة، بتشفطهم وتديك قيم فريدة من غير أي تكرار."
+    },
+    {
+      en: "What is the difference between a Map and a standard Object in JS?",
+      ar: "ما الفرق بين كائن الـ Map والكائن العادي (Object) في جافا سكريبت؟",
+      options: [
+        { en: "Map keys can be of any data type (including functions, objects); Object keys must be Strings or Symbols", ar: "مفاتيح الـ Map يمكن أن تكون من أي نوع بيانات (حتى دوال أو كائنات)؛ بينما مفاتيح الكائن العادي يجب أن تكون نصوصاً أو رموزاً" },
+        { en: "Object is much faster than Map in all cases", ar: "الكائن العادي أسرع بكثير من الـ Map في جميع الحالات" },
+        { en: "Map is only supported on server-side Node.js", ar: "الـ Map مدعومة فقط في بيئة Node.js على السيرفر" },
+        { en: "Objects can store values; Maps cannot store values", ar: "الكائنات تحفظ القيم؛ الـ Maps لا يمكنها حفظ قيم" }
+      ],
+      correct: 0,
+      explanation: "الـ Map بتديك حرية مطلقة؛ تقدر تخلي مفتاح البحث عبارة عن كائن تاني أو مصفوفة، وكمان بتحتفظ بترتيب العناصر الأصلي أثناء الإضافة."
+    },
+    {
+      en: "What is a 'WeakMap' and how does it differ from a Map?",
+      ar: "ما هو الـ 'WeakMap' وكيف يختلف عن الـ Map العادي؟",
+      options: [
+        { en: "WeakMap has keys that must be Objects, and holds weak references to keys allowing garbage collection", ar: "مفاتيح الـ WeakMap يجب أن تكون كائنات فقط، وتكون مراجعها ضعيفة مما يسمح للـ Garbage Collector بحذفها وتوفير الذاكرة" },
+        { en: "WeakMap is a slow version of Map with fewer features", ar: "الـ WeakMap هي نسخة بطيئة من الـ Map وتفتقر للميزات" },
+        { en: "WeakMap loses its data when the browser goes offline", ar: "الـ WeakMap تفقد بياناتها بمجرد انقطاع شبكة الإنترنت" },
+        { en: "WeakMap is used for secure cryptographic encryption", ar: "الـ WeakMap تستخدم في عمليات التشفير الأمنية" }
+      ],
+      correct: 0,
+      explanation: "الـ WeakMap بتحمي جهازك من تسريب الذاكرة (Memory Leaks)؛ لو الكائن المفتاح مبقاش مستخدم في الكود، الـ Garbage Collector بيمسحه ويمسح قيمته تلقائياً من الـ WeakMap."
+    },
+    {
+      en: "How does Garbage Collection work in JavaScript?",
+      ar: "كيف تعمل آلية 'جمع القمامة وتوفير الذاكرة' (Garbage Collection) في جافا سكريبت؟",
+      options: [
+        { en: "By manually deleting files from the hard drive", ar: "عن طريق مسح الملفات يدوياً من القرص الصلب" },
+        { en: "Automatically using the 'Mark-and-Sweep' algorithm to free memory of unreachable objects", ar: "تلقائياً باستخدام خوارزمية 'Mark-and-Sweep' لتحديد وحذف الكائنات التي انقطعت صلتها بالكود ولا يمكن الوصول إليها" },
+        { en: "By reloading the browser window periodically", ar: "عن طريق إعادة تحميل نافذة المتصفح بشكل دوري" },
+        { en: "By moving unused functions to CSS files", ar: "عن طريق نقل الدوال غير المستخدمة إلى ملفات CSS" }
+      ],
+      correct: 1,
+      explanation: "المتصفح بيشغل الـ Garbage Collector عشان يدور على أي كائنات أو متغيرات مبقاش ليها أي سكة في الكود بتاعك، ويمسحها من الـ RAM تلقائياً."
+    },
+    {
+      en: "What does it mean that JavaScript is 'Single-Threaded'?",
+      ar: "ماذا يعني أن لغة جافا سكريبت 'أحادية المسار' (Single-Threaded)؟",
+      options: [
+        { en: "It can only be written in a single file", ar: "لا يمكن كتابتها إلا داخل ملف واحد فقط" },
+        { en: "It can execute only one command or block of code at a time on a single call stack", ar: "يمكنها تنفيذ أمر واحد أو كتلة برمجية واحدة فقط في اللحظة الواحدة عبر مسار تنفيذ واحد" },
+        { en: "It is developed by a single programmer", ar: "تم تطويرها بواسطة مبرمج واحد فقط" },
+        { en: "It only runs on mobile devices with single core", ar: "لا تعمل إلا على الهواتف ذات النواة الواحدة" }
+      ],
+      correct: 1,
+      explanation: "جافا سكريبت بتنفذ حاجة واحدة بس في نفس اللحظة؛ وعشان متقفش عاجزة مع العمليات الطويلة، بتستعين بـ Web APIs المتصفح والـ Event Loop."
+    },
+    {
+      en: "What is the purpose of JSON.stringify()?",
+      ar: "ما الغرض من استخدام دالة JSON.stringify()؟",
+      options: [
+        { en: "To parse a JSON string into a JavaScript object", ar: "لتحويل نص مكتوب بصيغة JSON إلى كائن جافا سكريبت" },
+        { en: "To convert a JavaScript object or value to a JSON-formatted string", ar: "لتحويل كائن أو قيمة جافا سكريبت إلى نص منسق بصيغة JSON (مفيد لإرسال البيانات للسيرفر)" },
+        { en: "To encrypt the object variables securely", ar: "لتشفير متغيرات الكائن بشكل آمن تماماً" },
+        { en: "To measure the size of the object in bytes", ar: "لقياس حجم الكائن ووحدته بالبايت" }
+      ],
+      correct: 1,
+      explanation: "الـ JSON.stringify() بتاخد الكائن وتحوله لنص مفرود عشان تقدر تبعته عبر الإنترنت للسيرفر أو تحفظه في الـ localStorage."
+    },
+    {
+      en: "What is the purpose of JSON.parse()?",
+      ar: "ما الغرض من استخدام دالة JSON.parse()؟",
+      options: [
+        { en: "To convert a JS object to JSON string", ar: "تحويل كائن جافا سكريبت إلى نص بصيغة JSON" },
+        { en: "To parse a JSON-formatted string and construct the JavaScript object or value described", ar: "لأخذ نص منسق بصيغة JSON وتحويله وبنائه مجدداً ككائن جافا سكريبت يمكن التعديل عليه" },
+        { en: "To search for text patterns in code", ar: "للبحث عن أنماط نصية معينة داخل الكود" },
+        { en: "To split a string into an array of words", ar: "لتقسيم النص إلى مصفوفة من الكلمات المفردة" }
+      ],
+      correct: 1,
+      explanation: "الـ JSON.parse() هي العكس؛ بتاخد النص الجاي من السيرفر وبترجعه ككائن جافا سكريبت حي تقدر تقرأ خصائصه وتعدل عليها."
+    },
+    {
+      en: "What is the 'Shadow DOM'?",
+      ar: "ما هو 'الـ Shadow DOM' في تطوير الويب؟",
+      options: [
+        { en: "A dark mode theme for the HTML document", ar: "تصميم المظهر الداكن لصفحة الـ HTML" },
+        { en: "A specification that enables encapsulation of HTML, CSS, and JS, keeping a component's styling isolated from the main document", ar: "تقنية بتسمح بعزل وتغليف أكواد الـ HTML والـ CSS للـ Component، عشان تنسيقاته متتداخلش مع باقي عناصر الصفحة وتفضل مستقلة" },
+        { en: "A backup copy of the DOM stored on servers", ar: "نسخة احتياطية من الـ DOM يتم حفظها على السيرفر" },
+        { en: "A virus that infects HTML structures", ar: "فيروس برمجى يخرب هيكل صفحات الويب" }
+      ],
+      correct: 1,
+      explanation: "الـ Shadow DOM بتستخدمه المتصفحات وكود الـ Web Components عشان تخلق عناصر معزولة التنسيق تماماً؛ الـ CSS اللي براها مستحيل يخربها أو يغير شكلها."
+    },
+    {
+      en: "What does dynamic import() statement return in JavaScript?",
+      ar: "ماذا ترجع جملة الاستيراد الديناميكي import() في جافا سكريبت؟",
+      options: [
+        { en: "A Promise that resolves to the module object containing all exports", ar: "وعد (Promise) يتم حله بكائن الموديول المستهدف الذي يحتوي على كافة التصديرات بداخلة" },
+        { en: "The exported functions immediately", ar: "الدوال المصدرة فوراً وبشكل مباشر" },
+        { en: "A text string of the file content", ar: "نصاً مكتوباً يحتوي على كود الملف" },
+        { en: "An error if the browser is offline", ar: "خطأ برمجياً صريحاً إذا كان المتصفح غير متصل بالإنترنت" }
+      ],
+      correct: 0,
+      explanation: "الـ Dynamic Import بيسمحلك تحمل ملفات الـ JS فقط لما تحتاجها (Lazy Loading)؛ وجملة `import()` بترجع Promise بيتحل بالموديول أول ما يتحمل بنجاح."
+    }
+  ],
+  en: [
+    {
+      en: "If I ________ (have) more time, I would learn Python.",
+      ar: "لو كان عندي وقت أكتر، كنت هتعلم بايثون. (اختر الفعل الصحيح)",
+      options: [
+        { en: "have", ar: "have" },
+        { en: "had", ar: "had" },
+        { en: "will have", ar: "will have" },
+        { en: "would have", ar: "would have" }
+      ],
+      correct: 1,
+      explanation: "ده الـ Second Conditional (الحالة الثانية)؛ بنستخدم الماضي البسيط (had) في جملة الشرط لما نكون بنتخيل موقف غير حقيقي في الحاضر."
+    },
+    {
+      en: "Which of the following is correct for formal business email salutation?",
+      ar: "أي من الآتي هو الأصح للترحيب الرسمي في الإيميلات المهنية؟",
+      options: [
+        { en: "Hey Mr. Smith,", ar: "Hey Mr. Smith," },
+        { en: "Dear Mr. Smith,", ar: "Dear Mr. Smith," },
+        { en: "What's up Smith,", ar: "What's up Smith," },
+        { en: "Hi there,", ar: "Hi there," }
+      ],
+      correct: 1,
+      explanation: "في المراسلات الرسمية والشركات، الأفضل دايماً استخدام 'Dear [اللقب والاسم الأخير]' للحفاظ على الاحترافية."
+    },
+    {
+      en: "Choose the correct phrasal verb: 'We need to ________ the meeting until next week.'",
+      ar: "اختر الفعل المركب الصحيح: 'نحتاج إلى تأجيل الاجتماع للأسبوع القادم.'",
+      options: [
+        { en: "call off", ar: "call off (إلغاء)" },
+        { en: "put off", ar: "put off (تأجيل)" },
+        { en: "run into", ar: "run into (يقابل بالصدفة)" },
+        { en: "take off", ar: "take off (ينطلق/يقلع)" }
+      ],
+      correct: 1,
+      explanation: "Put off تعني 'تأجيل' لحدث لموعد لاحق، بينما Call off تعني 'إلغاء' الحدث تماماً وبشكل نهائي."
+    },
+    {
+      en: "By the time the manager arrived, the team ________ the project.",
+      ar: "قبل وصول المدير، كان الفريق قد أكمل المشروع بالفعل.",
+      options: [
+        { en: "completed", ar: "completed" },
+        { en: "has completed", ar: "has completed" },
+        { en: "had completed", ar: "had completed" },
+        { en: "will complete", ar: "will complete" }
+      ],
+      correct: 2,
+      explanation: "الماضي التام (had completed) يُستخدم ليعبر عن حدث تم وانتهى 'قبل' وقوع حدث آخر في الماضي (وصول المدير)."
+    },
+    {
+      en: "I look forward to ________ from you soon.",
+      ar: "أتطلع إلى السماع منك قريباً. (اختر الصيغة الصحيحة)",
+      options: [
+        { en: "hear", ar: "hear" },
+        { en: "hearing", ar: "hearing" },
+        { en: "heard", ar: "heard" },
+        { en: "be hearing", ar: "be hearing" }
+      ],
+      correct: 1,
+      explanation: "التعبير 'look forward to' بيجي بعده دايماً Gerund (فعل مضاف إليه -ing) وليس مصدر الفعل، ودي غلطة شهيرة بيقع فيها الكثير."
+    },
+    {
+      en: "If she ________ harder, she would have passed the exam.",
+      ar: "لو كانت ذاكرت بجد أكتر، كانت نجحت في الامتحان. (الحالة الثالثة)",
+      options: [
+        { en: "studied", ar: "studied" },
+        { en: "had studied", ar: "had studied" },
+        { en: "would study", ar: "would study" },
+        { en: "has studied", ar: "has studied" }
+      ],
+      correct: 1,
+      explanation: "ده الـ Third Conditional (الحالة الثالثة) للندم على الماضي؛ جملة الشرط لازم تكون ماضي تام (had studied) وجواب الشرط (would have + p.p)."
+    },
+    {
+      en: "What is the passive voice of: 'The developer wrote the code.'?",
+      ar: "ما هي صيغة المبني للمجهول لـ: 'المطور كتب الكود'؟",
+      options: [
+        { en: "The code is written by the developer.", ar: "The code is written by the developer." },
+        { en: "The code was written by the developer.", ar: "The code was written by the developer." },
+        { en: "The code had been written by the developer.", ar: "The code had been written by the developer." },
+        { en: "The code wrote by the developer.", ar: "The code wrote by the developer." }
+      ],
+      correct: 1,
+      explanation: "بما إن الجملة الأصلية ماضي بسيط (wrote)، بنستخدم في المبني للمجهول (was/were + past participle) لتصبح 'was written'."
+    },
+    {
+      en: "Neither the supervisor nor the employees ________ present at the meeting yesterday.",
+      ar: "لم يكن المشرف ولا الموظفون حاضرين في اجتماع الأمس.",
+      options: [
+        { en: "was", ar: "was" },
+        { en: "were", ar: "were" },
+        { en: "are", ar: "are" },
+        { en: "been", ar: "been" }
+      ],
+      correct: 1,
+      explanation: "عند استخدام 'Neither... nor'، يتبع الفعل الفاعل الأقرب له؛ الفاعل الأقرب للفعل هو الجمع 'employees'، لذا نختار الجمع 'were'."
+    },
+    {
+      en: "Identify the synonym of the word: 'Obsolete'",
+      ar: "ما هو مرادف كلمة 'Obsolete'؟",
+      options: [
+        { en: "Modern", ar: "Modern (حديث)" },
+        { en: "Outdated", ar: "Outdated (قديم/منتهي الصلاحية)" },
+        { en: "Essential", ar: "Essential (ضروري)" },
+        { en: "Fast", ar: "Fast (سريع)" }
+      ],
+      correct: 1,
+      explanation: "كلمة Obsolete تعني شيء بطل استخدامه ومستغنى عنه لأنه قديم ومبني على تكنولوجيا قديمة جداً (Outdated)."
+    },
+    {
+      en: "Identify the antonym of the word: 'Amplify'",
+      ar: "ما هو عكس (مضاد) كلمة 'Amplify'؟",
+      options: [
+        { en: "Increase", ar: "Increase (يزيد)" },
+        { en: "Decrease", ar: "Decrease (يقلل)" },
+        { en: "Praise", ar: "Praise (يمدح)" },
+        { en: "Simplify", ar: "Simplify (يبسط)" }
+      ],
+      correct: 1,
+      explanation: "Amplify تعني تضخيم أو زيادة القوة/الصوت؛ وعكسها تماماً هو تقليل أو خفض القيمة (Decrease)."
+    },
+    {
+      en: "Choose the correct spelling of this commonly misspelled word:",
+      ar: "اختر الهجاء (Spelling) الصحيح للكلمة التالية:",
+      options: [
+        { en: "Accomodate", ar: "Accomodate" },
+        { en: "Accommodate", ar: "Accommodate" },
+        { en: "Acomodate", ar: "Acomodate" },
+        { en: "Accomodatte", ar: "Accomodatte" }
+      ],
+      correct: 1,
+      explanation: "الكلمة الصحيحة هي 'Accommodate' (يتسع لـ / يستضيف)؛ وتحتوي على حرفين C وحرفين M مكررين."
+    },
+    {
+      en: "He is highly proficient ________ JavaScript and database design.",
+      ar: "هو ماهر ومتمكن جداً في جافا سكريبت وتصميم قواعد البيانات. (اختر حرف الجر)",
+      options: [
+        { en: "at", ar: "at" },
+        { en: "in", ar: "in" },
+        { en: "with", ar: "with" },
+        { en: "on", ar: "on" }
+      ],
+      correct: 1,
+      explanation: "الصفة 'Proficient' (بارع/متمكن) يتبعها دائمًا حرف الجر 'in' لتعبر عن التمكن في مجال أو تخصص."
+    },
+    {
+      en: "The tech company is famous ________ its innovative and flexible work culture.",
+      ar: "شركة التكنولوجيا مشهورة بثقافة العمل الابتكارية والمرنة لديها.",
+      options: [
+        { en: "for", ar: "for" },
+        { en: "about", ar: "about" },
+        { en: "with", ar: "with" },
+        { en: "by", ar: "by" }
+      ],
+      correct: 0,
+      explanation: "الصفة 'Famous' (مشهور) يتبعها حرف الجر 'for' (مشهور بـ)."
+    },
+    {
+      en: "In business context, what does 'to touch base' mean?",
+      ar: "في بيئة العمل المهنية، ماذا يعني التعبير الاصطلاحي 'to touch base'؟",
+      options: [
+        { en: "To play a baseball game", ar: "لعب مباراة بيسبول" },
+        { en: "To briefly contact or talk to someone to update them or check progress", ar: "التواصل والحديث السريع مع شخص ما لإطلاعه على التطورات أو الاطمئنان على سير العمل" },
+        { en: "To restart a server from scratch", ar: "إعادة تشغيل السيرفر من الصفر" },
+        { en: "To sign a formal partnership contract", ar: "توقيع عقد شراكة رسمي" }
+      ],
+      correct: 1,
+      explanation: "التعبير 'touch base' يعني نتواصل بسرعة عشان نتطمن على الشغل وناخد تحديث سريع عن الموقف."
+    },
+    {
+      en: "What does 'to think out of the box' mean?",
+      ar: "ماذا يعني التعبير الشائع 'to think out of the box'؟",
+      options: [
+        { en: "To study computer hardware design", ar: "دراسة تصميم عتاد الكمبيوتر" },
+        { en: "To think in a creative, unconventional, and original way", ar: "التفكير بطريقة إبداعية، غير تقليدية، ومبتكرة لحل المشكلات" },
+        { en: "To work outside the corporate office", ar: "العمل خارج مقر مكاتب الشركة" },
+        { en: "To clear the cache of your browser", ar: "مسح ذاكرة التخزين المؤقت للمتصفح" }
+      ],
+      correct: 1,
+      explanation: "التفكير خارج الصندوق (Think out of the box) يعني تخرج بره الحلول المعتادة والتقليدية وتبتكر أفكار جديدة تماماً."
+    },
+    {
+      en: "If someone says 'let's call it a day', what do they mean?",
+      ar: "لو حد قال 'let's call it a day'، قصده إيه؟",
+      options: [
+        { en: "We need to announce the date of the event", ar: "نحتاج للإعلان عن موعد الحدث" },
+        { en: "To stop working on something for the rest of the day", ar: "التوقف عن العمل على مشروع ما والاكتفاء بما تم إنجازه لبقية اليوم" },
+        { en: "To start the morning meeting", ar: "بدء اجتماع الصباح الباكر" },
+        { en: "To plan the calendar for next year", ar: "تخطيط مواعيد العام القادم" }
+      ],
+      correct: 1,
+      explanation: "الاصطلاح 'Call it a day' بنقوله في نهاية يوم العمل الطويل لما نقرر نوقف شغل ونروح نرتاح."
+    },
+    {
+      en: "She has been working in this tech department ________ five years.",
+      ar: "هي تعمل في قسم التكنولوجيا هذا منذ خمس سنوات.",
+      options: [
+        { en: "since", ar: "since" },
+        { en: "for", ar: "for" },
+        { en: "ago", ar: "ago" },
+        { en: "during", ar: "during" }
+      ],
+      correct: 1,
+      explanation: "بنستخدم 'for' لما نكون بنتكلم عن 'طول المدة الزمنية' الإجمالية (خمس سنوات)، بينما 'since' بتحدد لحظة البداية المحددة."
+    },
+    {
+      en: "She has been working in this tech department ________ 2018.",
+      ar: "هي تعمل في قسم التكنولوجيا هذا منذ عام 2018.",
+      options: [
+        { en: "for", ar: "for" },
+        { en: "since", ar: "since" },
+        { en: "from", ar: "from" },
+        { en: "at", ar: "at" }
+      ],
+      correct: 1,
+      explanation: "بنستخدم 'since' لأننا بنحدد نقطة البداية الفعلية للحدث (عام 2018) وليس مجموع المدة الإجمالية."
+    },
+    {
+      en: "I am really not used to ________ late hours on weekends.",
+      ar: "أنا لست معتاداً على العمل لساعات متأخرة في عطلة نهاية الأسبوع.",
+      options: [
+        { en: "work", ar: "work" },
+        { en: "working", ar: "working" },
+        { en: "worked", ar: "worked" },
+        { en: "be working", ar: "be working" }
+      ],
+      correct: 1,
+      explanation: "التعبير 'be used to' (معتاد على) يتبعه دائمًا Gerund (فعل بـ -ing)، على عكس 'used to' للماضي التي يتبعها المصدر."
+    },
+    {
+      en: "Choose the correct modal verb: 'You ________ sign the NDA contract before starting work.'",
+      ar: "اختر الفعل الناقص الصحيح: 'يجب عليك توقيع اتفاقية عدم الإفصاح قبل بدء العمل.'",
+      options: [
+        { en: "might", ar: "might (قد)" },
+        { en: "must", ar: "must (يجب إلزامياً)" },
+        { en: "would", ar: "would (سوف الماضي)" },
+        { en: "could", ar: "could (يمكن)" }
+      ],
+      correct: 1,
+      explanation: "المودال 'must' بيعبر عن إلزام وقانون إجباري؛ وتوقيع العقود NDA هو التزام قانوني حتمي قبل العمل."
+    },
+    {
+      en: "Despite ________ tired, the developer completed the final system deployment.",
+      ar: "على الرغم من شعوره بالتعب، أكمل المطور إطلاق النظام النهائي بنجاح.",
+      options: [
+        { en: "he was", ar: "he was" },
+        { en: "being", ar: "being" },
+        { en: "be", ar: "be" },
+        { en: "been", ar: "been" }
+      ],
+      correct: 1,
+      explanation: "كلمة الربط 'Despite' (بالرغم من) يتبعها دائمًا اسم (noun) أو فعل مضاف إليه -ing (Gerund) لتصبح 'Despite being tired'."
+    },
+    {
+      en: "Identify the correct sentence structure for formal communication:",
+      ar: "اختر الجملة ذات التركيب اللغوي الصحيح والأدق للمراسلات المهنية الرسمية:",
+      options: [
+        { en: "Each of the candidates have submitted their resume.", ar: "Each of the candidates have submitted their resume." },
+        { en: "Each of the candidates has submitted his or her resume.", ar: "Each of the candidates has submitted his or her resume." },
+        { en: "All candidates has submitted their resume.", ar: "All candidates has submitted their resume." },
+        { en: "Each candidates has submitted their resume.", ar: "Each candidates has submitted their resume." }
+      ],
+      correct: 1,
+      explanation: "الضمير 'Each' مفرد ويعامل معاملة المفرد دائماً؛ لذا نستخدم معه الفعل المفرد 'has' والضمائر المفردة المتطابقة."
+    },
+    {
+      en: "What does 'keep me in the loop' mean in a project team?",
+      ar: "ماذا تعني عبارة 'keep me in the loop' في إدارة المشاريع؟",
+      options: [
+        { en: "Write an infinite loop in JavaScript for me", ar: "اكتب لي حلقة تكرارية غير منتهية في جافا سكريبت" },
+        { en: "Keep me informed and updated about the progress of the project", ar: "أبقني على علم ومطلعاً باستمرار على آخر أخبار وتطورات المشروع" },
+        { en: "Block me from reading team emails", ar: "احجبني عن قراءة رسائل البريد الإلكتروني للفريق" },
+        { en: "Invite me to a social lunch party", ar: "ادعوني إلى حفلة غداء اجتماعية" }
+      ],
+      correct: 1,
+      explanation: "'Keep me in the loop' يعني خليني دايماً في الصورة ومعايا آخر الأخبار والتطورات بخصوص موضوع الشغل أول بأول."
+    },
+    {
+      en: "What is the meaning of 'to play devil's advocate'?",
+      ar: "ماذا يعني التعبير الاصطلاحي 'to play devil's advocate'؟",
+      options: [
+        { en: "To argue against an idea, even if you agree with it, to test its strength and logic", ar: "تبني الرأي المعارض لفكرة معينة (حتى لو كنت متفقاً معها) لاختبار مدى قوتها وتماسك منطقها" },
+        { en: "To write buggy code on purpose", ar: "كتابة أكواد تحتوي على أخطاء برمجية عمداً" },
+        { en: "To act as a legal advisor for the company", ar: "العمل كمستشار قانوني رسمي للشركة" },
+        { en: "To reject all client requirements", ar: "رفض كل متطلبات وتعديلات العميل" }
+      ],
+      correct: 0,
+      explanation: "لما تلعب دور 'محامي الشيطان' (Devil's advocate)، إنت بتعارض الفكرة اللي كلنا عجبانا بس عشان نكتشف العيوب والمخاطر المخفية قبل ما نتحرك."
+    },
+    {
+      en: "We need to ________ a creative solution to resolve this API latency issue.",
+      ar: "نحتاج إلى ابتكار وإيجاد حل إبداعي لحل مشكلة تأخر استجابة الـ API.",
+      options: [
+        { en: "come up with", ar: "come up with (يبتكر / يجد حلاً)" },
+        { en: "go through with", ar: "go through with (ينفذ مشروعاً)" },
+        { en: "make up for", ar: "make up for (يعوض خسارة)" },
+        { en: "get along with", ar: "get along with (ينسجم مع شخص)" }
+      ],
+      correct: 0,
+      explanation: "'Come up with' هو فعل مركب يعني تفكر وتبتكر فكرة جديدة أو حل لمشكلة واقفة قدامك."
+    },
+    {
+      en: "Which modal verb represents ability: 'She ________ speak three languages fluently.'",
+      ar: "أي الأفعال الناقصة يعبر عن القدرة (Ability): 'هي تستطيع التحدث بثلاث لغات بطلاقة'؟",
+      options: [
+        { en: "can", ar: "can" },
+        { en: "must", ar: "must" },
+        { en: "should", ar: "should" },
+        { en: "might", ar: "might" }
+      ],
+      correct: 0,
+      explanation: "المودال 'can' يُستخدم أساساً للتعبير عن القدرة البدنية أو العقلية لعمل مهارة ما."
+    },
+    {
+      en: "They ________ to the main corporate office in New York tomorrow morning.",
+      ar: "هم سيذهبون إلى مكتب الشركة الرئيسي في نيويورك صباح الغد.",
+      options: [
+        { en: "will go", ar: "will go" },
+        { en: "went", ar: "went" },
+        { en: "have gone", ar: "have gone" },
+        { en: "go", ar: "go" }
+      ],
+      correct: 0,
+      explanation: "بما أن الجملة تحتوي على كلمة 'tomorrow' (الغد)، نستخدم زمن المستقبل البسيط مع 'will go'."
+    },
+    {
+      en: "Complete: 'On behalf of the entire team, I ________ to thank you for your support.'",
+      ar: "نيابة عن الفريق بأكمله، أود أن أشكركم على دعمكم المستمر لنا.",
+      options: [
+        { en: "would like", ar: "would like" },
+        { en: "will like", ar: "will like" },
+        { en: "am liking", ar: "am liking" },
+        { en: "like", ar: "like" }
+      ],
+      explanation: "'Would like' هي الطريقة الأكثر أدباً واحترافية للتعبير عن الرغبة في عمل شيء ما في المراسلات والحديث الرسمي.",
+      correct: 0
+    },
+    {
+      en: "Choose the correct preposition: 'The document report is waiting ________ your desk.'",
+      ar: "اختر حرف الجر المناسب: 'تقرير المستند ينتظرك على مكتبك.'",
+      options: [
+        { en: "on", ar: "on" },
+        { en: "at", ar: "at" },
+        { en: "in", ar: "in" },
+        { en: "over", ar: "over" }
+      ],
+      correct: 0,
+      explanation: "نستخدم 'on' مع الأسطح؛ وبما أن المكتب سطح مستوٍ فنضع المستندات 'on the desk'."
+    },
+    {
+      en: "What is the exact meaning of the word: 'Mitigate'?",
+      ar: "ما هو المعنى الدقيق لكلمة 'Mitigate' في إدارة المخاطر؟",
+      options: [
+        { en: "To make something worse or severe", ar: "جعل الأمر أسوأ أو أكثر حدة" },
+        { en: "To make something less severe, harmful, or painful", ar: "تقليل حدة أو ضرر أو خطورة شيء ما (تخفيف الأثر)" },
+        { en: "To duplicate the files completely", ar: "مضاعفة الملفات وتكرارها بالكامل" },
+        { en: "To cancel the project scope", ar: "إلغاء نطاق عمل المشروع بالكامل" }
+      ],
+      correct: 1,
+      explanation: "Mitigate تعني تخفيف أو تقليل حدة المخاطر؛ مثلاً نقوم بـ 'mitigate risk' بوضع خطة بديلة للحد من أثر المشاكل."
+    },
+    {
+      en: "The implementation phase was delayed ________ the heavy rain and storm.",
+      ar: "تأخرت مرحلة التنفيذ بسبب الأمطار الغزيرة والعواصف الجوية.",
+      options: [
+        { en: "because", ar: "because (لأن)" },
+        { en: "due to", ar: "due to (بسبب / نظراً لـ)" },
+        { en: "although", ar: "although (بالرغم من)" },
+        { en: "despite", ar: "despite (على الرغم من)" }
+      ],
+      correct: 1,
+      explanation: "'Due to' يتبعها دائماً شبه جملة اسمية (noun phrase) لتعبر عن السبب، بينما 'because' يتبعها جملة كاملة تحتوي على فاعل وفعل."
+    },
+    {
+      en: "Complete: 'Unless we start our sprint now, we ________ miss our deadline.'",
+      ar: "إذا لم نبدأ سباق العمل (Sprint) الآن، فسوف نتأخر عن موعد التسليم النهائي.",
+      options: [
+        { en: "will", ar: "will" },
+        { en: "would", ar: "would" },
+        { en: "shouldn't", ar: "shouldn't" },
+        { en: "haven't", ar: "haven't" }
+      ],
+      correct: 0,
+      explanation: "كلمة 'Unless' تعني (إذا لم / ما لم)؛ وجواب الشرط بتاعها بيعبر عن نتيجة مستقبلية أكيدة في حالة عدم حدوث الشرط (will miss)."
+    },
+    {
+      en: "Identify the correct noun form of the verb: 'Analyze'",
+      ar: "ما هي صيغة الاسم (Noun) الصحيحة للفعل 'Analyze' (يحلل)؟",
+      options: [
+        { en: "Analytic", ar: "Analytic (تحليلي - صفة)" },
+        { en: "Analysis", ar: "Analysis (تحليل - اسم)" },
+        { en: "Analyzable", ar: "Analyzable (قابل للتحليل - صفة)" },
+        { en: "Analytically", ar: "Analytically (بشكل تحليلي - حال)" }
+      ],
+      correct: 1,
+      explanation: "الاسم المشتق من الفعل 'Analyze' هو 'Analysis' (تحليل)، وجمعها 'Analyses'."
+    },
+    {
+      en: "He is recognized as an expert ________ database scalability and microservices.",
+      ar: "يُعترف به كخبير في توسعية قواعد البيانات والخدمات المصغرة.",
+      options: [
+        { en: "in", ar: "in" },
+        { en: "at", ar: "at" },
+        { en: "with", ar: "with" },
+        { en: "about", ar: "about" }
+      ],
+      correct: 0,
+      explanation: "الصفة أو الاسم 'Expert' يتبعها حرف الجر 'in' (أو أحياناً 'on') للإشارة إلى التخصص العلمي أو العملي."
+    },
+    {
+      en: "Complete: 'I have ________ finished reviewing the backend code.'",
+      ar: "لقد انتهيت بالفعل من مراجعة كود الواجهة الخلفية.",
+      options: [
+        { en: "yet", ar: "yet (حتى الآن)" },
+        { en: "already", ar: "already (بالفعل)" },
+        { en: "still", ar: "still (ما زال)" },
+        { en: "since", ar: "since (منذ)" }
+      ],
+      correct: 1,
+      explanation: "نستخدم 'already' في زمن المضارع التام للتعبير عن حدث تم وانتهى قبل الوقت المتوقع."
+    },
+    {
+      en: "Which sentence is the most polite and formal for request?",
+      ar: "أي جملة هي الأكثر تهذيباً ورسمية لطلب المساعدة؟",
+      options: [
+        { en: "I want you to help me now.", ar: "I want you to help me now." },
+        { en: "I would highly appreciate your assistance with this task.", ar: "I would highly appreciate your assistance with this task." },
+        { en: "Help me write this code.", ar: "Help me write this code." },
+        { en: "Can you help me quick?", ar: "Can you help me quick?" }
+      ],
+      correct: 1,
+      explanation: "'I would highly appreciate your assistance' هي صياغة قمة في الاحترام والاحترافية وتُستخدم مع المديرين والعملاء."
+    },
+    {
+      en: "Could you please ________ this task over the others in the sprint?",
+      ar: "هل يمكنك من فضلك إعطاء الأولوية لهذه المهمة على المهام الأخرى؟",
+      options: [
+        { en: "prioritize", ar: "prioritize (يعطي الأولوية)" },
+        { en: "priority", ar: "priority (أولوية - اسم)" },
+        { en: "prioritized", ar: "prioritized (مُعطى أولوية - صفة)" },
+        { en: "prioritizing", ar: "prioritizing (إعطاء أولوية)" }
+      ],
+      correct: 0,
+      explanation: "بعد الفعل الناقص 'Could you please'، نحتاج إلى مصدر الفعل مباشرة (bare infinitive) وهو الفعل 'prioritize'."
+    },
+    {
+      en: "What does the business idiom 'to bite the bullet' mean?",
+      ar: "ماذا يعني المصطلح الشهير 'to bite the bullet'؟",
+      options: [
+        { en: "To make a quick phone call", ar: "إجراء مكالمة تليفونية سريعة" },
+        { en: "To face a difficult, inevitable situation with courage and get it over with", ar: "مواجهة موقف صعب وحتمي بشجاعة وقبول الألم لإنهاء الأمر" },
+        { en: "To fail a technical interview test", ar: "الفشل في اختبار المقابلة الفنية" },
+        { en: "To design a very fast processing system", ar: "تصميم نظام معالجة سريع جداً" }
+      ],
+      correct: 1,
+      explanation: "'Bite the bullet' يعني تاخد قرار شجاع وصعب كنت مأجله وتاخد الصدمة وتخلص من الموضوع المقلق ده."
+    },
+    {
+      en: "They have been analyzing this performance bug ________ several hours.",
+      ar: "هم يقومون بتحليل مشكلة الأداء البرمجية هذه منذ عدة ساعات.",
+      options: [
+        { en: "since", ar: "since" },
+        { en: "for", ar: "for" },
+        { en: "ago", ar: "ago" },
+        { en: "during", ar: "during" }
+      ],
+      correct: 1,
+      explanation: "نستخدم 'for' لأننا نتحدث عن طول المدة الكلية المستغرقة (عدة ساعات) وليس وقت البداية المحدد."
+    },
+    {
+      en: "I ________ him yesterday at the international tech conference.",
+      ar: "أنا رأيته بالأمس في مؤتمر التكنولوجيا الدولي.",
+      options: [
+        { en: "see", ar: "see" },
+        { en: "saw", ar: "saw" },
+        { en: "seen", ar: "seen" },
+        { en: "have seen", ar: "have seen" }
+      ],
+      correct: 1,
+      explanation: "بما أن الجملة تحتوي على 'yesterday' (الأمس)، نستخدم الماضي البسيط (saw) للتعبير عن حدث تم وانتهى في الماضي."
+    },
+    {
+      en: "If it rains tomorrow, we ________ postpone the outdoor team building event.",
+      ar: "إذا أمطرت غداً، سوف نؤجل فعاليات بناء الفريق الخارجية.",
+      options: [
+        { en: "will", ar: "will" },
+        { en: "would", ar: "would" },
+        { en: "had", ar: "had" },
+        { en: "did", ar: "did" }
+      ],
+      correct: 0,
+      explanation: "ده الـ First Conditional (الحالة الأولى)؛ جملة الشرط مضارع بسيط (rains) والجواب مستقبل بسيط (will + infinitive)."
+    },
+    {
+      en: "I wish I ________ more about advanced AI transformer architectures.",
+      ar: "أتمنى لو كنت أعرف المزيد عن معمارية المحولات المتقدمة في الذكاء الاصطناعي.",
+      options: [
+        { en: "know", ar: "know" },
+        { en: "knew", ar: "knew" },
+        { en: "known", ar: "known" },
+        { en: "will know", ar: "will know" }
+      ],
+      correct: 1,
+      explanation: "عند التعبير عن أمنية في الوقت الحالي باستخدام 'I wish'، نستخدم زمن الماضي البسيط (knew) للتعبير عن تمني عكس الواقع الحالي."
+    },
+    {
+      en: "The engineering team was congratulated ________ their successful system integration.",
+      ar: "تم تهنئة فريق الهندسة على نجاحهم في دمج وتكامل الأنظمة.",
+      options: [
+        { en: "on", ar: "on" },
+        { en: "for", ar: "for" },
+        { en: "at", ar: "at" },
+        { en: "about", ar: "about" }
+      ],
+      correct: 0,
+      explanation: "الفعل 'Congratulate' (يهنئ) وحالته المبنية للمجهول 'congratulated' يتبعها دائمًا حرف الجر 'on' (يهنئ على)."
+    },
+    {
+      en: "I did not expect the enterprise client to ________ our financial offer so quickly.",
+      ar: "لم أكن أتوقع أن يرفض العميل عرضنا المالي بهذه السرعة.",
+      options: [
+        { en: "reject", ar: "reject (يرفض)" },
+        { en: "rejection", ar: "rejection (رفض - اسم)" },
+        { en: "rejected", ar: "rejected" },
+        { en: "rejecting", ar: "rejecting" }
+      ],
+      correct: 0,
+      explanation: "بعد حرف الجر 'to' في صيغة المصدر، نحتاج إلى الفعل الأساسي مجرداً من أي إضافات وهو الفعل 'reject'."
+    },
+    {
+      en: "By this time next year, I ________ my master's degree in computer science.",
+      ar: "بمثل هذا الوقت من العام القادم، سأكون قد أكملت شهادة الماجستير في علوم الحاسب.",
+      options: [
+        { en: "will complete", ar: "will complete" },
+        { en: "will have completed", ar: "will have completed (المستقبل التام)" },
+        { en: "completed", ar: "completed" },
+        { en: "have completed", ar: "have completed" }
+      ],
+      correct: 1,
+      explanation: "عند وجود حد زمني مستقبلي مثل 'By this time next year'، نستخدم زمن المستقبل التام (will have completed) للتعبير عن حدث سيكتمل قبل ذلك الوقت."
+    },
+    {
+      en: "We really need to ________ our cloud infrastructure expenses next quarter.",
+      ar: "نحتاج حقاً إلى خفض مصاريف ونفقات بنيتنا التحتية السحابية في الربع القادم.",
+      options: [
+        { en: "cut down on", ar: "cut down on (يقلل / يخفض من)" },
+        { en: "get away with", ar: "get away with (يفلت من العقاب)" },
+        { en: "look forward to", ar: "look forward to (يتطلع إلى)" },
+        { en: "keep up with", ar: "keep up with (يجاري / يواكب)" }
+      ],
+      correct: 0,
+      explanation: "'Cut down on' هو تعبير مركب يعني تقليل استهلاك أو خفض نفقات شيء ما لتوفير المال أو الموارد."
+    },
+    {
+      en: "The final deployment decision was ________ to the board of directors.",
+      ar: "تم ترك قرار إطلاق النظام النهائي لمجلس الإدارة.",
+      options: [
+        { en: "left", ar: "left (تُرك)" },
+        { en: "leaving", ar: "leaving" },
+        { en: "leave", ar: "leave" },
+        { en: "leaves", ar: "leaves" }
+      ],
+      correct: 0,
+      explanation: "الجملة في صيغة المبني للمجهول في الماضي (was + past participle)؛ والتصريف الثالث للفعل 'leave' هو 'left'."
+    },
+    {
+      en: "He is ________ honest man, and we can trust him with the server keys.",
+      ar: "هو رجل أمين، ويمكننا أن نثق به ونأتمنه على مفاتيح السيرفر.",
+      options: [
+        { en: "a", ar: "a" },
+        { en: "an", ar: "an" },
+        { en: "the", ar: "the" },
+        { en: "no article", ar: "بدون أداة" }
+      ],
+      correct: 1,
+      explanation: "على الرغم من أن كلمة 'honest' تبدأ بحرف H ساكن، إلا أن حرف H صامت وننطق أولاً صوت العلة 'o'، لذا نستخدم أداة النكرة 'an'."
+    },
+    {
+      en: "Who does this backup laptop belong ________?",
+      ar: "لمن يخص (ينتمي) هذا اللابتوب الاحتياطي؟",
+      options: [
+        { en: "to", ar: "to" },
+        { en: "for", ar: "for" },
+        { en: "with", ar: "with" },
+        { en: "at", ar: "at" }
+      ],
+      correct: 0,
+      explanation: "الفعل 'Belong' (ينتمي / يخص) يتبعه دائمًا حرف الجر 'to' (ينتمي إلى)."
+    },
+    {
+      en: "The startup ________ its aggressive sales goals last quarter.",
+      ar: "حققت الشركة الناشئة أهداف مبيعاتها القوية في الربع الماضي.",
+      options: [
+        { en: "achieved", ar: "achieved" },
+        { en: "achieves", ar: "achieves" },
+        { en: "achieving", ar: "achieving" },
+        { en: "achieve", ar: "achieve" }
+      ],
+      correct: 0,
+      explanation: "بما أن الجملة تحتوي على 'last quarter' (الربع الماضي)، نستخدم زمن الماضي البسيط (achieved) للتعبير عن حدث تم وانتهى."
+    }
+  ]
+};
+
+let currentTab = 'ai';
+let currentIndex = 0;
+let score = 0;
+let streak = 0;
+let answered = 0;
+let wrongAnswered = 0;
+
+// Track which questions have been answered to prevent duplicates and handle progress correctly
+let userAnswers = {
+  ai: {},
+  js: {},
+  en: {}
+};
+
+function updateCounts() {
+  document.getElementById('cnt-ai').textContent = questions.ai.length;
+  document.getElementById('cnt-js').textContent = questions.js.length;
+  document.getElementById('cnt-en').textContent = questions.en.length;
+}
+
+function setTab(tab) {
+  // Reset active classes
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => {
+    b.classList.remove('active-ai', 'active-js', 'active-en');
+  });
+
+  currentTab = tab;
+  const activeBtn = document.querySelector(`button[onclick="setTab('${tab}')"]`);
+  activeBtn.classList.add(`active-${tab}`);
+
+  currentIndex = 0;
+  // Find first unanswered question in this tab
+  while (userAnswers[currentTab][currentIndex] !== undefined && currentIndex < questions[currentTab].length) {
+    currentIndex++;
+  }
+
+  hideResults();
+  
+  if (currentIndex >= questions[currentTab].length) {
+    document.getElementById('quizArea').innerHTML = '';
+    document.getElementById('emptyState').classList.add('show');
+  } else {
+    document.getElementById('emptyState').classList.remove('show');
+    renderQuestion();
+  }
+  updateScoreBar();
+}
+
+function getTotalQuestions() {
+  return questions.ai.length + questions.js.length + questions.en.length;
+}
+
+function getAnsweredCount() {
+  let count = 0;
+  for (let tab in userAnswers) {
+    count += Object.keys(userAnswers[tab]).length;
+  }
+  return count;
+}
+
+function updateScoreBar() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak + '🔥';
+  
+  const total = getTotalQuestions();
+  const answeredCount = getAnsweredCount();
+  const pct = total > 0 ? (answeredCount / total) * 100 : 0;
+  
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answeredCount} / ${total} Questions`;
+}
+
+function renderQuestion() {
+  const area = document.getElementById('quizArea');
+  const q = questions[currentTab][currentIndex];
+  
+  if (!q) {
+    area.innerHTML = '';
+    return;
+  }
+
+  const isAnswered = userAnswers[currentTab][currentIndex] !== undefined;
+  const savedAns = userAnswers[currentTab][currentIndex];
+
+  let optionsHTML = '';
+  q.options.forEach((opt, idx) => {
+    let optClass = '';
+    if (isAnswered) {
+      if (idx === q.correct) optClass = 'correct disabled';
+      else if (idx === savedAns) optClass = 'wrong disabled';
+      else optClass = 'disabled';
+    }
+    
+    const letter = String.fromCharCode(65 + idx); // A, B, C, D
+    optionsHTML += `
+      <div class="option ${optClass}" onclick="selectOption(${idx})">
+        <div class="opt-letter">${letter}</div>
+        <div style="flex:1">
+          <div class="opt-text">${opt.en}</div>
+          <div class="opt-arabic">${opt.ar}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  let feedbackHTML = '';
+  if (isAnswered) {
+    const wasCorrect = savedAns === q.correct;
+    feedbackHTML = `
+      <div class="feedback show ${wasCorrect ? 'correct-fb' : 'wrong-fb'}">
+        <strong>${wasCorrect ? 'إجابة صحيحة! 🎉' : 'محاولة للاسف غير صحيحة 🎯'}</strong><br>
+        ${q.explanation}
+      </div>
+    `;
+  }
+
+  area.innerHTML = `
+    <div class="question-card ${isAnswered ? 'answered' : ''}">
+      <div class="q-meta">
+        <span class="q-num">Question ${currentIndex + 1} / ${questions[currentTab].length}</span>
+        <span class="q-tag tag-${currentTab}">${currentTab.toUpperCase()}</span>
+      </div>
+      <div class="q-text">${q.en}</div>
+      <div class="q-arabic">${q.ar}</div>
+      
+      <div class="options">
+        ${optionsHTML}
+      </div>
+
+      ${feedbackHTML}
+
+      <button class="next-btn ${isAnswered ? 'show' : ''}" onclick="nextQuestion()">
+        ${currentIndex === questions[currentTab].length - 1 ? '🎉 عرض النتيجة النهائية لـ ' + currentTab.toUpperCase() : 'السؤال التالي ➡️'}
+      </button>
+    </div>
+  `;
+}
+
+function selectOption(idx) {
+  // Prevent re-answering
+  if (userAnswers[currentTab][currentIndex] !== undefined) return;
+
+  const q = questions[currentTab][currentIndex];
+  userAnswers[currentTab][currentIndex] = idx;
+
+  const isCorrect = idx === q.correct;
+  if (isCorrect) {
+    score += 10;
+    streak++;
+  } else {
+    streak = 0;
+  }
+
+  // Re-render immediately to show feedback and styling
+  renderQuestion();
+  updateScoreBar();
+}
+
+function nextQuestion() {
+  if (currentIndex < questions[currentTab].length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    // End of current tab
+    showResults();
+  }
+}
+
+function showResults() {
+  const total = questions[currentTab].length;
+  let tabCorrect = 0;
+  for (let key in userAnswers[currentTab]) {
+    if (userAnswers[currentTab][key] === questions[currentTab][key].correct) {
+      tabCorrect++;
+    }
+  }
+
+  const pct = Math.round((tabCorrect / total) * 100);
+  let emoji = pct >= 80 ? '🏆' : pct >= 60 ? '💪' : '📚';
+  let msg = pct >= 80 ? `ممتاز يا أحمد! مستواك رائع في ${currentTab.toUpperCase()} وجاهز للإنترفيو 🎯` : `كويس جداً! بس لسه محتاج تراجع شوية في ${currentTab.toUpperCase()} 💪`;
+  if (pct < 60) msg = `ذاكر أكتر وحاول تاني في الـ ${currentTab.toUpperCase()}، المقابلات محتاجة تركيز وتأسيس قوي 📚`;
+
+  const results = document.getElementById('results');
+  results.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-score">${pct}%</div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-breakdown">
+      <div class="breakdown-item"><div class="val" style="color:var(--success)">${tabCorrect * 10}</div><div class="lbl">Points</div></div>
+      <div class="breakdown-item"><div class="val" style="color:var(--accent)">${tabCorrect}/${total}</div><div class="lbl">Correct Answers</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 ابدأ التاب ده من الأول</button>
+  `;
+  
+  document.getElementById('quizArea').innerHTML = '';
+  document.getElementById('emptyState').classList.remove('show');
+  results.classList.add('show');
+}
+
+function hideResults() {
+  document.getElementById('results').classList.remove('show');
+}
+
+function restartQuiz() {
+  userAnswers[currentTab] = {};
+  currentIndex = 0;
+  hideResults();
+  renderQuestion();
+  updateScoreBar();
+}
+
+// Global initialization
+window.onload = function() {
+  updateCounts();
+  setTab('ai');
+};
+</script>
+</body>
+</html>
